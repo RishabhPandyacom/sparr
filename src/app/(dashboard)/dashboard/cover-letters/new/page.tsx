@@ -37,7 +37,7 @@ export default async function NewCoverLetterPage({
       </Link>
       <PageHeader
         title="New cover letter"
-        description="Paste the job description — we'll tailor a letter to it."
+        description="Pick a résumé and paste the posting. The draft quotes your strongest matching lines and leaves a [prompt] wherever only you know the answer."
       />
 
       <form action={generateCoverLetter} className="grid gap-5">
@@ -55,14 +55,14 @@ export default async function NewCoverLetterPage({
 
         {resumes && resumes.length > 0 && (
           <div className="grid gap-2">
-            <Label htmlFor="resumeId">Use a resume for context (optional)</Label>
+            <Label htmlFor="resumeId">Résumé to draw from</Label>
             <select
               id="resumeId"
               name="resumeId"
               className="h-9 rounded-md border border-input bg-transparent px-3 text-sm outline-none focus:border-ring"
               defaultValue={job?.resume_id ?? ""}
             >
-              <option value="">Don&apos;t use a resume</option>
+              <option value="">None: I&apos;ll add my own examples</option>
               {resumes.map((r) => (
                 <option key={r.id} value={r.id}>
                   {r.title}
@@ -86,7 +86,7 @@ export default async function NewCoverLetterPage({
 
         <SubmitButton inline className="w-full sm:w-auto">
           <Sparkles className="size-4" />
-          Generate cover letter
+          Draft cover letter
         </SubmitButton>
       </form>
     </div>
