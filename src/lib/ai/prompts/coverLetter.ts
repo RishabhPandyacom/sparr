@@ -1,3 +1,4 @@
+import type { ResumeContent } from "@/lib/resume/schema";
 import type { GenerateTextInput } from "../types";
 
 export type CoverLetterContext = {
@@ -6,6 +7,8 @@ export type CoverLetterContext = {
   role?: string;
   applicantName?: string;
   resumeSummary?: string;
+  /** The full résumé, for the offline composer, which quotes its bullets. */
+  resume?: ResumeContent;
 };
 
 /** Builds the request for generating a tailored cover letter. */
@@ -34,6 +37,8 @@ export function buildCoverLetterPrompt(
       company: ctx.companyName,
       role: ctx.role,
       name: ctx.applicantName,
+      jobDescription: ctx.jobDescription,
+      resume: ctx.resume ? JSON.stringify(ctx.resume) : undefined,
     },
   };
 }
