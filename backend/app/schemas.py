@@ -311,3 +311,142 @@ class AttemptCreate(BaseModel):
         if len(json.dumps(v)) > 4000:
             raise ValueError("Metrics are too large.")
         return v
+
+
+# ── Network and offers (phase 6) ────────────────────────────────────────────
+
+Relationship = Literal["recruiter", "hiring_manager", "referral", "alumni", "peer", "mentor", "other"]
+TouchKind = Literal["message", "email", "call", "meeting", "coffee", "referral_ask", "note"]
+LinkRole = Literal["referrer", "recruiter", "hiring_manager", "interviewer", "other"]
+OfferStatus = Literal["pending", "negotiating", "accepted", "declined"]
+RatingKey = Literal["growth", "team", "mission", "flexibility", "stability", "commute"]
+
+_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def _optional_text(v):
+    if isinstance(v, str):
+        v = _clean(v)
+        return v or None
+    return v
+
+
+class _ContactFields(BaseModel):
+    company: Annotated[str, Field(max_length=120)] | None = None
+    title: Annotated[str, Field(max_length=120)] | None = None
+    email: Annotated[str, Field(max_length=200)] | None = None
+    phone: Annotated[str, Field(max_length=40)] | None = None
+    linkedin_url: Annotated[str, Field(max_length=300)] | None = None
+    how_met: Annotated[str, Field(max_length=200)] | None = None
+    cadence_days: Annotated[int, Field(ge=1, le=365)] | None = None
+    follow_up_on: DateStr | None = None
+    notes: Annotated[str, Field(max_length=4000)] | None = None
+    tags: Annotated[list[str], Field(max_length=12)] | None = None
+
+    _strip = field_validator("company", "title", "email", "phone", "linkedin_url", "how_met", "notes", mode="before")(
+        _optional_text
+    )
+
+    @field_validator("email")
+    @classmethod
+    def _email(cls, v):
+        if v and not _EMAIL.match(v):
+            raise ValueError("That email address doesn't look right.")
+        return v
+
+    @field_validator("linkedin_url")
+    @classmethod
+    def _url(cls, v):
+        if v and not re.match(r"^https?://", v):
+            raise ValueError("Profile link must start with http:// or https://")
+        return v
+
+    @field_validator("tags")
+    @classmethod
+    def _tags(cls, v):
+        return _ApplicationFields._tags(v)
+
+
+class ContactCreate(_ContactFields):
+    name: Annotated[str, Field(min_length=1, max_length=120)]
+    relationship: Relationship = "other"
+
+    _name = field_validator("name", mode="before")(_clean_multiline)
+
+
+class ContactUpdate(_ContactFields):
+    name: Annotated[str, Field(min_length=1, max_length=120)] | None = None
+    relationship: Relationship | None = None
+    archived: bool | None = None
+
+    _name = field_validator("name", mode="before")(_clean_multiline)
+
+
+class TouchCreate(BaseModel):
+    kind: TouchKind = "message"
+    direction: Literal["out", "in"] | None = None
+    summary: Annotated[str, Field(max_length=2000)] = ""
+    occurs_on: DateStr | None = None
+    application_id: Annotated[str, Field(max_length=40)] | None = None
+    #: When set, also schedules the next follow-up (otherwise the cadence decides).
+    follow_up_on: DateStr | None = None
+
+    _strip = field_validator("summary", mode="before")(_clean_multiline)
+
+    @model_validator(mode="after")
+    def _note_has_no_direction(self):
+        if self.kind == "note":
+            self.direction = None
+        elif self.direction is None:
+            self.direction = "out"
+        return self
+
+
+class LinkCreate(BaseModel):
+    contact_id: Annotated[str, Field(min_length=1, max_length=40)]
+    role: LinkRole = "other"
+
+
+Money = Annotated[int, Field(ge=0, le=5_000_000)]
+
+
+class _OfferFields(BaseModel):
+    currency: Currency3 | None = None
+    base_salary: Money | None = None
+    bonus: Money | None = None
+    equity_total: Annotated[int, Field(ge=0, le=50_000_000)] | None = None
+    vesting_years: Annotated[int, Field(ge=1, le=10)] | None = None
+    sign_on: Money | None = None
+    relocation: Money | None = None
+    benefits_value: Money | None = None
+    pto_days: Annotated[int, Field(ge=0, le=120)] | None = None
+    work_mode: WorkMode | None = None
+    start_on: DateStr | None = None
+    decide_by: DateStr | None = None
+    status: OfferStatus | None = None
+    ratings: dict[RatingKey, Annotated[int, Field(ge=1, le=5)]] | None = None
+    notes: Annotated[str, Field(max_length=4000)] | None = None
+
+    _strip = field_validator("notes", mode="before")(_optional_text)
+
+
+class OfferCreate(_OfferFields):
+    #: Company and role default to the linked job's when it is given.
+    company: Annotated[str, Field(max_length=120)] | None = None
+    role: Annotated[str, Field(max_length=120)] | None = None
+    application_id: Annotated[str, Field(max_length=40)] | None = None
+
+    _names = field_validator("company", "role", mode="before")(_optional_text)
+
+    @model_validator(mode="after")
+    def _named(self):
+        if not self.application_id and not (self.company and self.role):
+            raise ValueError("Give the company and role, or pick the job this offer is for.")
+        return self
+
+
+class OfferUpdate(_OfferFields):
+    company: Annotated[str, Field(min_length=1, max_length=120)] | None = None
+    role: Annotated[str, Field(min_length=1, max_length=120)] | None = None
+
+    _names = field_validator("company", "role", mode="before")(_clean_multiline)

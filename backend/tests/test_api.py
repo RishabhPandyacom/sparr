@@ -314,3 +314,107 @@ def test_practice_attempts(client_for):
     listed = a.get("/api/practice-attempts").json()
     assert len(listed) == 1 and listed[0]["score"] == 64
     assert a.delete(f"/api/practice-attempts/{listed[0]['id']}").status_code == 204
+
+
+# ── Network, offers, insights (phase 6) ──────────────────────────────────────
+
+
+def test_contacts_crud_touches_and_follow_up_reset(client_for):
+    a = client_for(USER_A)
+    c = a.post("/api/contacts", json={"name": " Priya Shah ", "relationship": "recruiter", "email": "priya@example.com", "follow_up_on": "2026-12-10", "tags": ["Atlas", "atlas"]})
+    assert c.status_code == 201
+    contact = c.json()
+    assert contact["name"] == "Priya Shah" and contact["tags"] == ["atlas"]
+    assert a.post("/api/contacts", json={"name": "X", "email": "not-an-email"}).status_code == 422
+    assert a.post("/api/contacts", json={"name": "X", "relationship": "boss"}).status_code == 422
+    assert a.post("/api/contacts", json={"name": "X", "linkedin_url": "javascript:alert(1)"}).status_code == 422
+
+    # A note never counts as the follow-up; a conversation on or after the date clears it.
+    note = a.post(f"/api/contacts/{contact['id']}/touches", json={"kind": "note", "direction": "out", "summary": "Prefers email", "occurs_on": "2026-12-12"}).json()
+    assert note["direction"] is None
+    assert a.get(f"/api/contacts/{contact['id']}").json()["contact"]["follow_up_on"] == "2026-12-10"
+    msg = a.post(f"/api/contacts/{contact['id']}/touches", json={"kind": "email", "summary": "Sent CV", "occurs_on": "2026-12-12"}).json()
+    assert msg["direction"] == "out"
+    detail = a.get(f"/api/contacts/{contact['id']}").json()
+    assert detail["contact"]["follow_up_on"] is None and len(detail["touches"]) == 2
+    a.post(f"/api/contacts/{contact['id']}/touches", json={"kind": "call", "direction": "in", "follow_up_on": "2027-01-05"})
+    assert a.get(f"/api/contacts/{contact['id']}").json()["contact"]["follow_up_on"] == "2027-01-05"
+
+    assert a.patch(f"/api/contacts/{contact['id']}", json={"cadence_days": 10, "archived": True}).json()["cadence_days"] == 10
+    assert a.patch(f"/api/contacts/{contact['id']}", json={"name": None}).status_code == 422
+    assert a.delete(f"/api/contacts/{contact['id']}/touches/{note['id']}").status_code == 204
+    net = a.get("/api/contacts").json()
+    assert len(net["contacts"]) == 1 and len(net["touches"]) == 2
+    assert a.delete(f"/api/contacts/{contact['id']}").status_code == 204
+    assert a.get("/api/contacts").json() == {"contacts": [], "touches": [], "links": []}
+
+
+def test_contacts_link_to_jobs_and_stay_private(client_for):
+    a = client_for(USER_A)
+    job = _job(a)
+    contact = a.post("/api/contacts", json={"name": "Sam Lee"}).json()
+    link = a.post(f"/api/applications/{job['id']}/contacts", json={"contact_id": contact["id"], "role": "referrer"})
+    assert link.status_code == 201
+    again = a.post(f"/api/applications/{job['id']}/contacts", json={"contact_id": contact["id"], "role": "interviewer"})
+    assert again.json()["role"] == "interviewer"
+    listed = a.get(f"/api/applications/{job['id']}/contacts").json()
+    assert len(listed) == 1 and listed[0]["contact"]["name"] == "Sam Lee"
+    t = a.post(f"/api/contacts/{contact['id']}/touches", json={"kind": "referral_ask", "application_id": job["id"]})
+    assert t.status_code == 201
+
+    b = client_for(USER_B)
+    assert b.get(f"/api/contacts/{contact['id']}").status_code == 404
+    assert b.patch(f"/api/contacts/{contact['id']}", json={"name": "Mine"}).status_code == 404
+    assert b.post(f"/api/contacts/{contact['id']}/touches", json={"kind": "call"}).status_code == 404
+    assert b.get(f"/api/applications/{job['id']}/contacts").status_code == 404
+    own = b.post("/api/contacts", json={"name": "B's contact"}).json()
+    # B can't attach their contact to A's job, or log a touch against A's job.
+    assert b.post(f"/api/applications/{job['id']}/contacts", json={"contact_id": own["id"]}).status_code == 404
+    assert b.post(f"/api/contacts/{own['id']}/touches", json={"kind": "call", "application_id": job["id"]}).status_code == 404
+    assert b.get("/api/contacts").json()["contacts"][0]["name"] == "B's contact"
+    assert b.delete(f"/api/applications/{job['id']}/contacts/{contact['id']}").status_code == 404
+
+
+def test_offers_default_from_the_job_and_move_it_to_offer(client_for):
+    a = client_for(USER_A)
+    job = _job(a, status="interviewing", currency="USD")
+    res = a.post("/api/offers", json={"application_id": job["id"], "base_salary": 95000, "ratings": {"growth": 4}})
+    assert res.status_code == 201
+    offer = res.json()
+    assert (offer["company"], offer["role"], offer["currency"], offer["status"]) == ("Atlassian", "Data Analyst", "USD", "pending")
+    after = a.get(f"/api/applications/{job['id']}").json()
+    assert after["application"]["status"] == "offer"
+    assert any(e["kind"] == "status" and e["meta"]["to"] == "offer" for e in after["events"])
+
+    assert a.post("/api/offers", json={"base_salary": 1}).status_code == 422
+    assert a.post("/api/offers", json={"company": "K", "role": "R", "ratings": {"growth": 9}}).status_code == 422
+    assert a.post("/api/offers", json={"company": "K", "role": "R", "ratings": {"vibes": 3}}).status_code == 422
+    assert a.post("/api/offers", json={"company": "K", "role": "R", "currency": "aud"}).status_code == 422
+    assert a.post("/api/offers", json={"company": "Kite", "role": "Analyst"}).json()["currency"] == "AUD"
+
+    upd = a.patch(f"/api/offers/{offer['id']}", json={"status": "negotiating", "bonus": 5000})
+    assert upd.status_code == 200 and upd.json()["bonus"] == 5000
+    assert a.patch(f"/api/offers/{offer['id']}", json={"company": None}).status_code == 422
+    assert len(a.get("/api/offers").json()) == 2
+
+    b = client_for(USER_B)
+    assert b.get("/api/offers").json() == []
+    assert b.patch(f"/api/offers/{offer['id']}", json={"bonus": 1}).status_code == 404
+    assert b.delete(f"/api/offers/{offer['id']}").status_code == 404
+    assert b.post("/api/offers", json={"application_id": job["id"]}).status_code == 404
+
+
+def test_insights_returns_only_the_callers_trimmed_rows(client_for):
+    a = client_for(USER_A)
+    job = _job(a, status="applied", job_description="secret text")
+    a.patch(f"/api/applications/{job['id']}", json={"status": "interviewing"})
+    a.post(f"/api/applications/{job['id']}/events", json={"kind": "note", "title": "private note"})
+    a.post("/api/tasks", json={"title": "Prep"})
+    data = a.get("/api/insights").json()
+    assert set(data) == {"applications", "events", "touches", "practice", "open_tasks"}
+    assert "job_description" not in data["applications"][0]
+    assert {e["kind"] for e in data["events"]} == {"status"}
+    assert len(data["open_tasks"]) == 1
+
+    b = client_for(USER_B)
+    assert b.get("/api/insights").json()["applications"] == []

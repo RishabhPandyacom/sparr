@@ -168,6 +168,30 @@ const fixtures = {
       updated_at: days(10), created_at: days(10),
     },
   ],
+  contacts: [
+    { id: id(70), user_id: "$USER", name: "Priya Raman", company: "Meridian Bank", title: "Senior Risk Analyst", relationship: "referral", how_met: "Worked together at Kite Analytics", email: "priya@example.com", tags: ["meridian"], created_at: days(40), updated_at: days(3) },
+    { id: id(71), user_id: "$USER", name: "Sam Okafor", company: "Meridian Bank", title: "Talent Acquisition Partner", relationship: "recruiter", created_at: days(10), updated_at: days(8) },
+    { id: id(72), user_id: "$USER", name: "Dr Helen Moss", company: "University of Sydney", title: "Capstone supervisor", relationship: "mentor", notes: "Happy to be a referee. Prefers email.", created_at: days(120), updated_at: days(60) },
+    { id: id(73), user_id: "$USER", name: "Jordan Lee", company: "Fernhill Energy", title: "Pricing Analyst", relationship: "alumni", how_met: "Alumni mixer, March", linkedin_url: "https://www.linkedin.com/in/example", created_at: days(20), updated_at: days(20) },
+    { id: id(74), user_id: "$USER", name: "Mia Chen", company: "Tidewater Co.", title: "Recruiter", relationship: "recruiter", follow_up_on: ymd(-2), created_at: days(14), updated_at: days(4) },
+  ],
+  contact_touches: [
+    { user_id: "$USER", contact_id: id(70), application_id: id(44), kind: "coffee", direction: "out", summary: "Coffee near Wynyard. She offered to refer me for the risk role.", occurs_on: ymd(16), created_at: days(16) },
+    { user_id: "$USER", contact_id: id(70), application_id: id(44), kind: "referral_ask", direction: "out", summary: "Sent CV and a two-line blurb for the referral.", occurs_on: ymd(15), created_at: days(15) },
+    { user_id: "$USER", contact_id: id(70), kind: "message", direction: "in", summary: "Referral submitted. Wished me luck.", occurs_on: ymd(14), created_at: days(14) },
+    { user_id: "$USER", contact_id: id(71), application_id: id(44), kind: "call", direction: "in", summary: "Phone screen. Notice period, visa, salary range.", occurs_on: ymd(8), created_at: days(8) },
+    { user_id: "$USER", contact_id: id(72), kind: "email", direction: "out", summary: "Asked if she'd be a referee.", occurs_on: ymd(62), created_at: days(62) },
+    { user_id: "$USER", contact_id: id(72), kind: "email", direction: "in", summary: "Yes, happy to.", occurs_on: ymd(60), created_at: days(60) },
+    { user_id: "$USER", contact_id: id(74), application_id: id(46), kind: "call", direction: "in", summary: "Verbal offer. Written offer to follow.", occurs_on: ymd(4), created_at: days(4) },
+  ],
+  application_contacts: [
+    { user_id: "$USER", application_id: id(44), contact_id: id(70), role: "referrer", created_at: days(15) },
+    { user_id: "$USER", application_id: id(44), contact_id: id(71), role: "recruiter", created_at: days(8) },
+    { user_id: "$USER", application_id: id(46), contact_id: id(74), role: "recruiter", created_at: days(4) },
+  ],
+  offers: [
+    { id: id(80), user_id: "$USER", application_id: id(46), company: "Tidewater Co.", role: "Data Analyst", currency: "AUD", base_salary: 92000, bonus: 4000, benefits_value: 10580, pto_days: 20, work_mode: "remote", decide_by: ymd(-5), status: "pending", ratings: { growth: 3, team: 4, mission: 3, flexibility: 5, stability: 4, commute: 5 }, created_at: days(4), updated_at: days(1) },
+  ],
   practice_attempts: [
     { user_id: "$USER", question_id: "prob-1", question_text: "Tell me about a complex problem you solved. How did you approach it?", competency: "problem-solving", mode: "typed", answer_text: "At my café job the weekly roster kept clashing with uni timetables, so I rebuilt it in a shared sheet and it mostly worked.", score: 58, metrics: { words: 96 }, created_at: days(3) },
     { user_id: "$USER", question_id: "prob-1", question_text: "Tell me about a complex problem you solved. How did you approach it?", competency: "problem-solving", mode: "spoken", answer_text: "When I was on the café roster, my task was to stop shift clashes. I built a shared availability sheet, asked everyone to update it by Thursday, and cut last-minute swaps from about six a week to one.", duration_seconds: 84, score: 74, metrics: { words: 190, wpm: 136 }, created_at: days(1) },

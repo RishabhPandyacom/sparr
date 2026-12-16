@@ -50,6 +50,17 @@ const DEFAULTS = {
   application_tasks: { application_id: null, due_on: null, done_at: null },
   stories: { application_id: null, situation: "", task: "", action: "", result: "", competencies: [] },
   practice_attempts: { application_id: null, story_id: null, competency: null, duration_seconds: null, metrics: {} },
+  contacts: {
+    company: null, title: null, email: null, phone: null, linkedin_url: null, relationship: "other", how_met: null,
+    cadence_days: null, follow_up_on: null, notes: null, tags: [], archived: false,
+  },
+  contact_touches: { application_id: null, direction: null, summary: "" },
+  application_contacts: { role: "other" },
+  offers: {
+    application_id: null, currency: "AUD", base_salary: null, bonus: null, equity_total: null, vesting_years: null,
+    sign_on: null, relocation: null, benefits_value: null, pto_days: null, work_mode: null, start_on: null,
+    decide_by: null, status: "pending", ratings: {}, notes: null,
+  },
   user_subscriptions: { status: "active" },
 };
 

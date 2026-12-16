@@ -195,3 +195,71 @@ export type PracticeAttempt = {
   metrics: Record<string, unknown>;
   created_at: string;
 };
+
+// ── Network, offers, insights (phase 6) ─────────────────────────────────────
+
+export type Relationship = import("@/lib/network/contacts").Relationship;
+export type TouchKind = import("@/lib/network/contacts").TouchKind;
+export type LinkRole = "referrer" | "recruiter" | "hiring_manager" | "interviewer" | "other";
+
+export type Contact = {
+  id: string;
+  name: string;
+  company: string | null;
+  title: string | null;
+  email: string | null;
+  phone: string | null;
+  linkedin_url: string | null;
+  relationship: Relationship;
+  how_met: string | null;
+  cadence_days: number | null;
+  follow_up_on: string | null;
+  notes: string | null;
+  tags: string[];
+  archived: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ContactTouch = {
+  id: string;
+  contact_id: string;
+  application_id: string | null;
+  kind: TouchKind;
+  direction: "out" | "in" | null;
+  summary: string;
+  occurs_on: string;
+  created_at: string;
+};
+
+export type ContactLink = { application_id: string; contact_id: string; role: LinkRole; created_at: string };
+
+export type Network = { contacts: Contact[]; touches: ContactTouch[]; links: ContactLink[] };
+
+export type ContactDetail = { contact: Contact; touches: ContactTouch[]; links: ContactLink[] };
+
+export type JobContact = ContactLink & { contact: Contact };
+
+export type Offer = import("@/lib/offers/compare").OfferLike & {
+  application_id: string | null;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type InsightsData = {
+  applications: {
+    id: string;
+    company: string;
+    role: string;
+    status: AppStatus;
+    source: string | null;
+    applied_on: string | null;
+    created_at: string;
+    updated_at: string;
+  }[];
+  events: { application_id: string; kind: string; occurs_at: string; meta: Record<string, unknown> | null }[];
+  touches: { occurs_on: string; kind: string }[];
+  practice: string[];
+  open_tasks: { due_on: string | null }[];
+};
