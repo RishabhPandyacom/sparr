@@ -223,6 +223,20 @@ page is wrong.
 
 ---
 
+## 6b. Marketing site & design system v2 (phase 1)
+
+- Public pages live in `src/app/(marketing)/` (landing, pricing, privacy, waitlist) and share
+  one layout with Lenis smooth scroll. They are **statically rendered**: do not read cookies
+  or call Supabase on the server in this group. The header detects the session in the browser.
+- `src/middleware.ts` runs only on `/dashboard`, `/login`, `/signup`, `/forgot-password`, `/auth`.
+- Components are in `src/components/mk/`. Product imagery is built in code (`screens.tsx`) and
+  is fictional sample data, labelled as such. Never add invented logos, quotes or statistics.
+- Plan prices/allowances in `src/lib/marketing/plans.ts` are tested against `supabase/seed.sql`.
+  Only the interview allowance is enforced in-app today; template/cover-letter limits are not.
+- Tests: `npm test` (vitest). Roadmap: `docs/ROADMAP.md`.
+
+---
+
 ## 7. Current state
 
 Feature-complete MVP. Auth, résumé/CV studio, cover letters, mock interviews

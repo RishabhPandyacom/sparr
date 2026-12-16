@@ -16,7 +16,7 @@ values
    '["3 mock interviews / month", "Resume builder (5 templates)", "1 cover letter / month", "Salary calculator"]'::jsonb,
    true, 0),
   ('pro', 'Pro', 1900, 'month', 30,
-   '["30 mock interviews / month", "All resume templates + PDF export", "Unlimited cover letters", "Coding & MCQ interview rounds", "Priority AI feedback"]'::jsonb,
+   '["30 mock interviews / month", "All resume templates + PDF export", "Unlimited cover letters", "Coding & MCQ interview rounds", "Detailed rubric feedback"]'::jsonb,
    true, 1),
   ('premium', 'Premium', 4900, 'month', -1,
    '["Unlimited mock interviews", "Everything in Pro", "Early access to Auto-Apply Job Board", "Salary negotiation scripts", "Email + push reminders"]'::jsonb,

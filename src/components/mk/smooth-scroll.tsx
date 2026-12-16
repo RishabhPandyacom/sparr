@@ -30,9 +30,13 @@ export function SmoothScroll() {
     raf = requestAnimationFrame(tick);
 
     const onClick = (e: MouseEvent) => {
-      const a = (e.target as HTMLElement | null)?.closest?.("a[href^='#']") as HTMLAnchorElement | null;
+      const a = (e.target as HTMLElement | null)?.closest?.("a[href^='#'], a[href^='/#']") as HTMLAnchorElement | null;
       if (!a) return;
-      const id = a.getAttribute("href");
+      let id = a.getAttribute("href");
+      if (id?.startsWith("/#")) {
+        if (window.location.pathname !== "/") return; // let the router navigate
+        id = id.slice(1);
+      }
       if (!id || id === "#") return;
       const el = document.querySelector(id);
       if (!el) return;
