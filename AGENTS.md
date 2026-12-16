@@ -237,6 +237,39 @@ page is wrong.
 
 ---
 
+## 6c. App shell & testing without Docker (phase 2)
+
+- Shell: `src/app/(dashboard)/layout.tsx` → `AppFrame` (focus routes), `SidebarNav`
+  (groups from `src/lib/nav.ts`), `MobileNav` (portalled drawer — the topbar's
+  `backdrop-filter` would otherwise trap a fixed overlay), `CommandPalette` (⌘K),
+  `NewMenu`. Add a destination once in `src/lib/nav.ts`; sidebar, drawer and
+  palette all read it.
+- Today home logic is pure (`src/lib/today/insights.ts`, tested).
+- In-app primary actions are black (`Button` default, `SubmitButton inline`);
+  the purple brand button is for auth and marketing.
+- Destructive server-action forms use `ConfirmSubmit`.
+- Grids that hold truncated rows need `grid-cols-1` and `min-w-0` on mobile;
+  an implicit track sizes to content and pushes cards off-screen.
+- Monaco is self-hosted: `scripts/copy-monaco.mjs` runs before `dev`/`build`
+  and copies it to `public/monaco` (gitignored). No CDN at runtime.
+
+**Mock harness** — the whole app, including the FastAPI backend, against an
+in-memory Supabase stand-in, for when Docker is unavailable:
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=mock npm run build
+scripts/harness.sh                     # :54321 mock · :8000 API · :3100 app; seeds a career plan
+node scripts/screenshot-app.mjs out/   # logs in, screenshots every dashboard route, reports errors
+scripts/harness.sh stop
+```
+
+Demo login: `demo@sparr.test` / `demo-password` (fictional user, fixtures in
+`scripts/mock-fixtures.ts`). The mock covers the PostgREST/GoTrue subset the
+app uses; it does **not** enforce RLS, so it is no substitute for a real
+`db:reset` when policies or migrations change.
+
+---
+
 ## 7. Current state
 
 Feature-complete MVP. Auth, résumé/CV studio, cover letters, mock interviews
