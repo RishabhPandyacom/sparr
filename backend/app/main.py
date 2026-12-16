@@ -54,6 +54,7 @@ def create_app() -> FastAPI:
 
     app.include_router(career_plans.router)
     app.include_router(tools.router)
+    app.include_router(tools.public_router)
     app.include_router(applications.router)
     app.include_router(applications.views_router)
     app.include_router(tasks.router)

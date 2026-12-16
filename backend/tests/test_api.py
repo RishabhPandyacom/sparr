@@ -237,3 +237,41 @@ def test_export_includes_the_job_workspace(client_for):
     a.post("/api/tasks", json={"title": "Follow up", "application_id": job["id"]})
     data = a.get("/api/me/export").json()
     assert len(data["application_events"]) == 1 and len(data["application_tasks"]) == 1
+
+
+def test_public_salary_estimate_needs_no_account_and_is_rate_limited():
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+    from app.routers import tools
+
+    app.dependency_overrides.clear()
+    tools.public_limiter.hits.clear()
+    c = TestClient(app)
+    body = {"role": "Data Analyst", "location": "Melbourne", "experience_years": 1, "currency": "AUD"}
+    r = c.post("/api/public/salary-estimate", json=body)
+    assert r.status_code == 200
+    data = r.json()
+    assert data["estimate"]["low"] < data["estimate"]["mid"] < data["estimate"]["high"]
+    assert len(data["script"]["lines"]) == 6
+    # The signed-in route still refuses anonymous callers.
+    assert c.post("/api/salary/estimate", json=body).status_code == 401
+    assert c.post("/api/public/salary-estimate", json={"role": "x", "location": "y"}).status_code == 422
+
+    for _ in range(tools.public_limiter.limit):
+        c.post("/api/public/salary-estimate", json=body)
+    limited = c.post("/api/public/salary-estimate", json=body)
+    assert limited.status_code == 429
+    # Another client is unaffected.
+    other = c.post("/api/public/salary-estimate", json=body, headers={"x-forwarded-for": "203.0.113.9"})
+    assert other.status_code == 200
+    tools.public_limiter.hits.clear()
+
+
+def test_rate_limiter_window_slides():
+    from app.routers.tools import RateLimiter
+
+    rl = RateLimiter(limit=2, window_s=10)
+    assert rl.allow("a", now=0) and rl.allow("a", now=1)
+    assert not rl.allow("a", now=2)
+    assert rl.allow("a", now=11.5)

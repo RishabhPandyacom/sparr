@@ -43,8 +43,6 @@ export class MockAiProvider implements AiProvider {
         return mockInterviewQuestion(ctx);
       case "interview_feedback":
         return mockInterviewFeedback(ctx);
-      case "salary_negotiation":
-        return mockSalaryScript(ctx);
       default:
         return (
           "This is a mock AI response. Configure a real provider " +
@@ -116,22 +114,6 @@ function mockInterviewFeedback(ctx: Record<string, string | undefined>) {
 A solid, hireable performance with clear room to sharpen. Practice the STAR structure (Situation, Task, Action, Result) and you'll come across as even more senior.
 
 — (Mock feedback. Connect a real LLM key for analysis tuned to your actual answers.)`;
-}
-
-function mockSalaryScript(ctx: Record<string, string | undefined>) {
-  const role = ctx.role || "this role";
-  const target = ctx.target || "your target number";
-  return `Here's a negotiation script for ${role}:
-
-"Thank you so much for the offer — I'm genuinely excited about the team and the work. Based on my research into market rates for ${role}, and the value I'm confident I can bring, I was hoping we could land closer to ${target}. Is there flexibility on the base?"
-
-Tips:
-- Anchor with data, not emotion. Cite a range, not a single point.
-- Negotiate the whole package: base, signing bonus, equity, start date, learning budget.
-- Stay warm and collaborative — you're solving a problem together, not fighting.
-- Get the final offer in writing before you accept.
-
-— (Mock script. Connect a real LLM key for advice tuned to your specific offer.)`;
 }
 
 function mockMcqQuestions(ctx: Record<string, string | undefined>) {

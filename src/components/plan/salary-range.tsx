@@ -11,11 +11,11 @@ export function SalaryRange({ estimate: e, compact = false }: { estimate: Salary
   return (
     <div>
       <div className="relative mt-8 h-4 rounded-full border border-line bg-white">
-        <div className="absolute inset-y-0 rounded-full bg-cyan" style={{ left: pos(e.low), width: `calc(${pos(e.high)} - ${pos(e.low)})` }} />
+        <div className="absolute inset-y-0 rounded-full bg-sky" style={{ left: pos(e.low), width: `calc(${pos(e.high)} - ${pos(e.low)})` }} />
         {[
-          { v: e.mid, label: "Mid", c: "bg-ink" },
-          { v: e.recommended_ask, label: "Ask", c: "bg-purple" },
-          { v: e.walk_away, label: "Walk-away", c: "bg-pink" },
+          { v: e.mid, label: "Mid", c: "bg-fg" },
+          { v: e.recommended_ask, label: "Ask", c: "bg-brand" },
+          { v: e.walk_away, label: "Walk-away", c: "bg-[#b4233c]" },
         ].map((m) => (
           <div key={m.label} className="absolute -top-6 -translate-x-1/2" style={{ left: pos(m.v) }}>
             <div className="text-center font-mono-label text-[9px] font-bold uppercase leading-none">{m.label}</div>
@@ -30,7 +30,7 @@ export function SalaryRange({ estimate: e, compact = false }: { estimate: Salary
           ["High", e.high],
         ].map(([k, v]) => (
           <div key={k as string} className="rounded-xl border border-line bg-white p-2">
-            <dt className="font-mono-label text-[10px] font-bold uppercase text-text-muted">{k}</dt>
+            <dt className="font-mono-label text-[10px] font-bold uppercase text-fg-3">{k}</dt>
             <dd className="font-display text-sm font-semibold sm:text-base">{money(v as number, e.currency)}</dd>
           </div>
         ))}
@@ -39,21 +39,21 @@ export function SalaryRange({ estimate: e, compact = false }: { estimate: Salary
         Suggested ask <strong>{money(e.recommended_ask, e.currency)}</strong>, walk-away{" "}
         <strong>{money(e.walk_away, e.currency)}</strong>.
       </p>
-      {e.target_comment && <p className="mt-2 text-xs text-text-secondary">{e.target_comment}</p>}
-      {e.offer_comment && <p className="mt-1 text-xs text-text-secondary">{e.offer_comment}</p>}
+      {e.target_comment && <p className="mt-2 text-xs text-fg-2">{e.target_comment}</p>}
+      {e.offer_comment && <p className="mt-1 text-xs text-fg-2">{e.offer_comment}</p>}
       {!compact && (
         <>
-          <h3 className="mt-6 font-display text-base font-semibold">How we got here</h3>
+          <h3 className="mt-6 text-sm font-semibold text-fg">How we got here</h3>
           <ul className="mt-2 grid gap-1.5">
             {e.breakdown.map((b) => (
               <li key={b.label} className="flex items-baseline gap-3 rounded-lg border border-line-2 bg-white px-3 py-1.5 text-sm">
                 <span className="w-24 shrink-0 font-bold">{b.label}</span>
-                <span className="w-20 shrink-0 font-mono-label text-xs font-bold text-purple">{b.value}</span>
-                <span className="text-text-secondary">{b.effect}</span>
+                <span className="w-20 shrink-0 font-mono-label text-xs font-bold text-brand">{b.value}</span>
+                <span className="text-fg-2">{b.effect}</span>
               </li>
             ))}
           </ul>
-          <ul className="mt-3 list-disc pl-5 text-xs text-text-secondary">
+          <ul className="mt-3 list-disc pl-5 text-xs text-fg-2">
             {e.assumptions.map((a) => <li key={a}>{a}</li>)}
           </ul>
         </>
