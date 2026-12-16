@@ -134,7 +134,7 @@ export function Bento() {
               tone="bg-night text-white"
               icon={Code2}
               title="Live coding rounds"
-              body="Practise in a real editor with JavaScript, Python or Java."
+              body="Write JavaScript or Python in a real editor. Tests run in your browser."
             >
               <pre className="overflow-hidden rounded-lg bg-white/5 p-3.5 font-mono text-[12px] leading-[1.7] text-white/80 ring-1 ring-white/10">
                 <span className="text-[#c9bcff]">function</span> twoSum(nums, target) {"{"}

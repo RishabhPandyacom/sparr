@@ -125,11 +125,17 @@ export function toTurns(transcript: AiMessage[]): { question: string; answer?: s
   return turns;
 }
 
-/** Reviews a code submission (AI-review-only; no execution). */
+/**
+ * Reviews a code submission. Correctness comes from the tests the browser ran
+ * (passed in `results`); the reviewer comments on approach and clarity.
+ */
 export function buildCodeReviewPrompt(args: {
   language: string;
   problem: string;
   code: string;
+  problemId?: string;
+  /** JSON of the test outcomes: [{ index, passed, actual?, error? }]. */
+  results?: string;
 }): GenerateStructuredInput {
   const system =
     "You are a senior engineer reviewing an interview coding submission. Judge correctness, " +
@@ -140,7 +146,7 @@ export function buildCodeReviewPrompt(args: {
     messages: [
       {
         role: "user",
-        content: `Problem:\n${args.problem}\n\nLanguage: ${args.language}\n\nSubmission:\n${args.code}`,
+        content: `Problem:\n${args.problem}\n\nLanguage: ${args.language}\n\nSubmission:\n${args.code}${args.results ? `\n\nTest results:\n${args.results}` : ""}`,
       },
     ],
     schema: {
@@ -153,5 +159,6 @@ export function buildCodeReviewPrompt(args: {
       },
     },
     mockHint: "code_review",
+    mockContext: { problemId: args.problemId, language: args.language, code: args.code, results: args.results },
   };
 }

@@ -13,7 +13,8 @@ import {
   buildCodeReviewPrompt,
   type McqQuestion,
 } from "@/lib/ai/prompts/interview";
-import { pickCodingChallenge } from "./questionBank";
+import { LANGUAGES, pickProblem, problemFromPrompt, starterFor, type Language } from "@/lib/coding/problems";
+import { reviewSubmission, type Outcome } from "@/lib/coding/grade";
 import { analyzeAnswer } from "./answer";
 import { CHAT_TURNS, chatReport, identifyQuestion } from "./interviewer";
 import { createNotification } from "@/lib/notifications/service";
@@ -100,13 +101,13 @@ export async function startInterview(formData: FormData) {
       .update({ max_score: questions.length })
       .eq("id", sessionId);
   } else if (mode === "coding") {
-    const challenge = pickCodingChallenge();
+    const problem = pickProblem({ topic, difficulty, seed: sessionId });
     await supabase.from("interview_questions").insert({
       session_id: sessionId,
       sequence_number: 0,
       question_type: "coding",
-      prompt: `${challenge.title}\n\n${challenge.prompt}`,
-      starter_code: challenge.starter.javascript,
+      prompt: `${problem.title}\n\n${problem.prompt}`,
+      starter_code: starterFor(problem, "javascript"),
       language: "javascript",
       ai_generated: false,
     });
@@ -362,47 +363,76 @@ export async function submitMcq(
   redirect(`/dashboard/interviews/${sessionId}/results`);
 }
 
-/** Coding: stores the submission, gets an AI review, completes the session. */
+/** Keeps only well-formed outcomes for real test indices, one per test. */
+function cleanOutcomes(raw: unknown, tests: number): Outcome[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<number>();
+  const out: Outcome[] = [];
+  for (const o of raw.slice(0, tests)) {
+    if (!o || typeof o !== "object") continue;
+    const { index, passed, actual, error } = o as Record<string, unknown>;
+    if (typeof index !== "number" || !Number.isInteger(index) || index < 0 || index >= tests || seen.has(index)) continue;
+    seen.add(index);
+    let safeActual: Outcome["actual"] = null;
+    try {
+      const json = JSON.stringify(actual ?? null);
+      safeActual = json.length <= 2000 ? JSON.parse(json) : "(too large to show)";
+    } catch {
+      safeActual = null;
+    }
+    out.push({ index, passed: passed === true, actual: safeActual, ...(typeof error === "string" ? { error: error.slice(0, 300) } : {}) });
+  }
+  return out;
+}
+
+/**
+ * Coding: grades a submission and completes the session.
+ *
+ * The tests run in the person's own browser (src/lib/coding/runner.ts), so the
+ * outcomes are self-reported. That's acceptable for practice, which only
+ * affects the person's own score; never use it to rank people against each other.
+ */
 export async function submitCode(
   sessionId: string,
   questionId: string,
   code: string,
   language: string,
+  outcomes: unknown,
 ) {
   const user = await requireUser();
   const supabase = await createClient();
 
   const { data: question } = await supabase
     .from("interview_questions")
-    .select("id, prompt, session_id, interview_sessions!inner(user_id)")
+    .select("id, prompt, starter_code, session_id, interview_sessions!inner(user_id)")
     .eq("id", questionId)
+    .eq("session_id", sessionId)
     .single();
   const owner = (question?.interview_sessions as { user_id?: string } | null)?.user_id;
   if (!question || owner !== user.id) throw new Error("Question not found");
 
+  const lang: Language = LANGUAGES.some((l) => l.id === language) ? (language as Language) : "javascript";
+  const body = code.slice(0, 20000);
+  const problem = problemFromPrompt(question.prompt, question.starter_code);
+  const results = problem ? cleanOutcomes(outcomes, problem.tests.length) : [];
+
   const ai = getAiProvider();
-  const review = await ai.generateStructured<{
-    ai_review: string;
-    ai_score: number;
-    ai_strengths: string[];
-    ai_issues: string[];
-  }>(
-    buildCodeReviewPrompt({
-      language,
-      problem: question.prompt,
-      code,
-    }),
+  const words = await ai.generateStructured<{ ai_review: string; ai_score: number; ai_strengths: string[]; ai_issues: string[] }>(
+    buildCodeReviewPrompt({ language: lang, problem: question.prompt, code: body, problemId: problem?.id, results: JSON.stringify(results) }),
   );
+  // The score always comes from the tests and the published rubric.
+  const graded = problem ? reviewSubmission(problem, body, lang, results) : null;
+  const score = graded?.score ?? 0;
 
   await supabase.from("coding_submissions").insert({
     question_id: questionId,
     session_id: sessionId,
-    code,
-    language,
-    ai_review: review.ai_review,
-    ai_score: review.ai_score,
-    ai_strengths: review.ai_strengths,
-    ai_issues: review.ai_issues,
+    code: body,
+    language: lang,
+    ai_review: words.ai_review,
+    ai_score: score,
+    ai_strengths: words.ai_strengths,
+    ai_issues: words.ai_issues,
   });
 
   await supabase
@@ -410,16 +440,16 @@ export async function submitCode(
     .update({
       status: "completed",
       completed_at: new Date().toISOString(),
-      total_score: review.ai_score,
+      total_score: score,
       max_score: 10,
-      summary_feedback: review.ai_review,
+      summary_feedback: words.ai_review,
     })
     .eq("id", sessionId);
 
   await createNotification(user.id, {
     type: "interview",
-    title: "Code review ready",
-    body: `Your solution scored ${review.ai_score} / 10.`,
+    title: "Coding round scored",
+    body: graded ? `${graded.passed} of ${graded.total} tests passed · ${score} / 10.` : `Scored ${score} / 10.`,
     link: `/dashboard/interviews/${sessionId}/results`,
   });
 
