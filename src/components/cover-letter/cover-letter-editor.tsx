@@ -130,7 +130,7 @@ export function CoverLetterEditor({
         ref={area}
         value={text}
         onChange={(e) => handleChange(e.target.value)}
-        className="min-h-[60vh] bg-white p-6 font-serif text-[13px] leading-relaxed shadow-sm"
+        className="min-h-[60vh] bg-white p-6 text-[14.5px] leading-[1.75] shadow-sm"
         aria-label="Cover letter"
       />
       <p className="mt-2 text-center text-xs text-muted-foreground">

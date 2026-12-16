@@ -53,3 +53,15 @@ export function Chips({ items, tone }: { items: string[]; tone: "match" | "miss"
     </ul>
   );
 }
+
+/**
+ * Move focus to the results for screen readers without yanking the page.
+ * Scrolls only when the results start below the fold (phone layout, where
+ * they sit under the form).
+ */
+export function revealResults(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.focus({ preventScroll: true });
+  if (el.getBoundingClientRect().top > window.innerHeight * 0.6) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}

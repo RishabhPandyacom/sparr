@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { checkAts, type AtsReport } from "@/lib/ats/check";
 import { MkButton } from "@/components/mk/mk-button";
-import { Chips, Score, StatusIcon, fieldLabel, panel, textArea } from "./shared";
+import { Chips, Score, StatusIcon, fieldLabel, panel, textArea, revealResults } from "./shared";
 import { SAMPLE_JD, SAMPLE_RESUME } from "./samples";
 
 const MIN = 80;
@@ -16,7 +16,7 @@ export function AtsChecker() {
 
   const run = (t = text, j = withJd ? jd : "") => {
     setReport(checkAts(t, j));
-    requestAnimationFrame(() => document.getElementById("ats-results")?.focus());
+    requestAnimationFrame(() => revealResults("ats-results"));
   };
   const sample = () => {
     setText(SAMPLE_RESUME);
@@ -73,7 +73,7 @@ export function AtsChecker() {
         </MkButton>
       </form>
 
-      <div id="ats-results" tabIndex={-1} aria-live="polite" className="grid min-w-0 gap-5 outline-none">
+      <div id="ats-results" tabIndex={-1} aria-live="polite" className="grid min-w-0 scroll-mt-24 gap-5 outline-none">
         {!report ? (
           <div className={`${panel} flex min-h-[280px] flex-col items-center justify-center text-center`}>
             <p className="max-w-[360px] text-[15px] leading-[1.6] text-fg-2">

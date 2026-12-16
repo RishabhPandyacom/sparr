@@ -50,6 +50,11 @@ describe("composeCoverLetter", () => {
     expect(d.text).toContain("this role");
   });
 
+  it("reads irregular past tenses as verbs", () => {
+    const d = composeCoverLetter({ jobDescription: JD, highlights: ["Rewrote a weekly SQL report in Python"] });
+    expect(d.text).toContain("I rewrote a weekly SQL report in Python.");
+  });
+
   it("prompts for evidence when there is none, and invents nothing", () => {
     const d = composeCoverLetter({ jobDescription: JD, company: "Northwind" });
     expect(d.text).toContain("[Add one specific result");

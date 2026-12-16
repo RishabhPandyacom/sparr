@@ -24,6 +24,7 @@ Bachelor of Business (Analytics), Queensland University of Technology
 Skills
 Excel, SQL, Power BI, Python, Stakeholder communication`;
 
-export const SAMPLE_JD = `Graduate Data Analyst (sample posting)
+export const SAMPLE_JD = `Graduate Data Analyst
+Northwind (fictional sample)
 We're looking for a graduate analyst to join our insights team. You'll write SQL every day, build dashboards in Power BI or Tableau, and present findings to stakeholders across the business.
 Requirements: strong SQL; experience with Power BI or Tableau; Python for data cleaning is a plus; clear written and verbal communication; a degree in analytics, statistics, economics or similar.`;

@@ -415,3 +415,12 @@ html:has(.mk) body {
     background: none;
   }
 }
+
+/* Reveal starts hidden in the server HTML. Under reduced motion the client may
+   never run the fade-in, so show the content regardless of hydration timing. */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

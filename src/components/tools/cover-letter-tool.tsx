@@ -4,7 +4,7 @@ import { Fragment, useState } from "react";
 import { Check, Copy, Download } from "lucide-react";
 import { composeCoverLetter, type CoverLetterDraft } from "@/lib/cover-letter/compose";
 import { MkButton } from "@/components/mk/mk-button";
-import { fieldLabel, panel, textArea, textInput } from "./shared";
+import { fieldLabel, panel, textArea, textInput, revealResults } from "./shared";
 import { SAMPLE_JD } from "./samples";
 
 const SAMPLE_HIGHLIGHTS = `Rewrote a manual Excel stock report in SQL, cutting it from a day to under an hour
@@ -48,10 +48,10 @@ export function CoverLetterTool() {
         skills: v.skills.split(","),
       }),
     );
-    requestAnimationFrame(() => document.getElementById("cl-results")?.focus());
+    requestAnimationFrame(() => revealResults("cl-results"));
   };
   const sample = () => {
-    const v = { name: "Jordan Lee", role: "Graduate Data Analyst", company: "Northwind (sample)", jd: SAMPLE_JD, highlights: SAMPLE_HIGHLIGHTS, skills: "SQL, Power BI, Python, Excel" };
+    const v = { name: "Jordan Lee", role: "Graduate Data Analyst", company: "Northwind", jd: SAMPLE_JD, highlights: SAMPLE_HIGHLIGHTS, skills: "SQL, Power BI, Python, Excel" };
     setName(v.name);
     setRole(v.role);
     setCompany(v.company);
@@ -126,7 +126,7 @@ export function CoverLetterTool() {
         </MkButton>
       </form>
 
-      <div id="cl-results" tabIndex={-1} aria-live="polite" className="grid min-w-0 gap-5 outline-none">
+      <div id="cl-results" tabIndex={-1} aria-live="polite" className="grid min-w-0 scroll-mt-24 gap-5 outline-none">
         {!draft ? (
           <div className={`${panel} flex min-h-[280px] items-center justify-center text-center`}>
             <p className="max-w-[380px] text-[15px] leading-[1.6] text-fg-2">
@@ -150,7 +150,7 @@ export function CoverLetterTool() {
                   </MkButton>
                 </div>
               </div>
-              <div className="mt-5 whitespace-pre-wrap rounded-xl bg-paper p-5 font-serif text-[15px] leading-[1.75] text-fg sm:p-7">
+              <div className="mt-5 whitespace-pre-wrap rounded-xl bg-paper p-5 text-[15px] leading-[1.75] text-fg sm:p-7">
                 <Rendered text={draft.text} />
               </div>
             </section>

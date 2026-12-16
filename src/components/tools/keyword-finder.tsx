@@ -8,8 +8,20 @@ import { extractKeywords, matchKeywords, type KeywordMatch, type ScoredKeyword }
 import { parseResumeText } from "@/lib/resume/parse";
 import { MkButton } from "@/components/mk/mk-button";
 import { cn } from "@/lib/utils";
-import { Chips, fieldLabel, panel, textArea } from "./shared";
+import { Chips, fieldLabel, panel, textArea, revealResults } from "./shared";
 import { SAMPLE_JD, SAMPLE_RESUME } from "./samples";
+
+/** The employer's name and place aren't skills: drop them before ranking (as the job page does). */
+function withoutNames(text: string, names: (string | null)[]): string {
+  let out = text;
+  for (const n of names) {
+    for (const part of (n ?? "").split(/[,·]/)) {
+      const p = part.trim();
+      if (p.length > 2) out = out.replace(new RegExp(p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), " ");
+    }
+  }
+  return out;
+}
 
 type Result = { keywords: ScoredKeyword[]; posting: ParsedPosting; match: KeywordMatch | null };
 
@@ -19,10 +31,12 @@ export function KeywordFinder() {
   const [result, setResult] = useState<Result | null>(null);
 
   const run = (j = jd, r = resume) => {
-    const keywords = extractKeywords(j, 30);
-    const match = r.trim().length > 40 ? matchKeywords(j, parseResumeText(r)) : null;
-    setResult({ keywords, posting: parsePosting(j), match });
-    requestAnimationFrame(() => document.getElementById("kw-results")?.focus());
+    const posting = parsePosting(j);
+    const text = withoutNames(j, [posting.company, posting.location]);
+    const keywords = extractKeywords(text, 30);
+    const match = r.trim().length > 40 ? matchKeywords(text, parseResumeText(r)) : null;
+    setResult({ keywords, posting, match });
+    requestAnimationFrame(() => revealResults("kw-results"));
   };
   const sample = () => {
     setJd(SAMPLE_JD);
@@ -66,7 +80,7 @@ export function KeywordFinder() {
         </MkButton>
       </form>
 
-      <div id="kw-results" tabIndex={-1} aria-live="polite" className="grid min-w-0 gap-5 outline-none">
+      <div id="kw-results" tabIndex={-1} aria-live="polite" className="grid min-w-0 scroll-mt-24 gap-5 outline-none">
         {!result ? (
           <div className={`${panel} flex min-h-[280px] items-center justify-center text-center`}>
             <p className="max-w-[360px] text-[15px] leading-[1.6] text-fg-2">
