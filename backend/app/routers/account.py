@@ -28,6 +28,8 @@ USER_TABLES: list[tuple[str, str]] = [
     ("application_events", "user_id"),
     ("application_tasks", "user_id"),
     ("application_views", "user_id"),
+    ("stories", "user_id"),
+    ("practice_attempts", "user_id"),
     ("resumes", "user_id"),
     ("cover_letters", "user_id"),
     ("interview_sessions", "user_id"),
