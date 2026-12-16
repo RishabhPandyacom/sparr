@@ -1,4 +1,4 @@
-> **Superseded for public pages.** Marketing and auth now use design system v2 (paper / ink / one accent, Geist + Instrument Serif, tokens `paper`, `fg`, `line`, `brand` in `globals.css`, components in `src/components/mk/`). This neobrutalist spec remains only for the dashboard until phase 2 migrates it. See `docs/ROADMAP.md`.
+> **Superseded.** The whole product now uses design system v2: warm paper, near-black ink, one indigo-violet accent (`brand`), Geist + Instrument Serif, 1px `line` borders and soft shadows (`shadow-soft`, `shadow-lift`, `shadow-window`). Tokens live in `src/app/globals.css`; marketing components in `src/components/mk/`, app shell in `src/components/layout/`. The legacy `--brand-*` variables below are re-pointed at v2 values for compatibility. This document is kept for history only. See `docs/ROADMAP.md`.
 
 # Design
 
