@@ -1,0 +1,191 @@
+#!/usr/bin/env node
+/**
+ * End-to-end check of Phase 5 (interview lab) against scripts/harness.sh:
+ * the story bank, the practice room (typed and spoken, with Chromium's fake
+ * microphone), plus axe and phone-width passes. Exits non-zero on the first
+ * failure. Restart the harness first: the mock keeps earlier runs' data.
+ *
+ *   node scripts/check-phase5.mjs
+ */
+import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright");
+
+const BASE = "http://localhost:3100";
+const id = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const b = await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
+const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, locale: "en-AU", reducedMotion: "reduce" });
+await ctx.grantPermissions(["microphone"], { origin: BASE });
+const page = await ctx.newPage();
+const errors = [];
+page.on("pageerror", (e) => errors.push(e.message));
+page.on("console", (m) => m.type() === "error" && errors.push(m.text().slice(0, 200)));
+
+let step = "";
+const check = async (name, fn) => {
+  step = name;
+  await fn();
+  console.log(`ok  ${name}`);
+};
+const expect = (cond, msg) => {
+  if (!cond) throw new Error(msg);
+};
+const hydrated = () => page.waitForFunction(() => document.readyState === "complete").then(() => page.waitForTimeout(400));
+
+const ANSWER =
+  "When I was working part-time at a café during my second year, our weekend roster kept clashing with uni timetables. " +
+  "My task was to stop the last-minute shift swaps. I built a shared availability sheet, I asked each of the 12 staff to update it by Thursday, " +
+  "and I checked it every Friday before publishing the roster. I also set up a swap rule so changes went through me. " +
+  "As a result, last-minute swaps fell from about six a week to one within a month, and the manager kept the system after I left. " +
+  "I learned that a simple process people actually use beats a clever one they ignore.";
+
+try {
+  await check("log in", async () => {
+    await page.goto(`${BASE}/login`);
+    await page.fill("#email", "demo@sparr.test");
+    await page.fill("#password", "demo-password");
+    await Promise.all([page.waitForURL(/\/dashboard/), page.click("button[type=submit]")]);
+  });
+
+  await check("story bank: coverage, list and checklist", async () => {
+    await page.goto(`${BASE}/dashboard/stories`);
+    await hydrated();
+    await page.getByRole("heading", { name: "What your stories cover" }).waitFor();
+    const stories = page.getByRole("navigation", { name: "Stories" }).getByRole("button");
+    expect((await stories.count()) === 3, `expected 3 stories, got ${await stories.count()}`);
+    await page.getByText(/to fill in/).first().waitFor();
+    await page.getByText(/Checklist · \d+%/).waitFor();
+  });
+
+  await check("story bank: edits autosave, tags toggle, filter works", async () => {
+    await page.fill("#story-title", "Café roster fix");
+    await page.getByText("Saved", { exact: true }).waitFor({ timeout: 5000 });
+    const before = await page.getByRole("checkbox", { name: /^Leadership/ }).getAttribute("aria-checked");
+    await page.getByRole("checkbox", { name: /^Leadership/ }).click();
+    await page.getByText("Saved", { exact: true }).waitFor({ timeout: 5000 });
+    expect((await page.getByRole("checkbox", { name: /^Leadership/ }).getAttribute("aria-checked")) !== before, "tag did not toggle");
+    await page.reload();
+    await hydrated();
+    expect(await page.getByRole("navigation", { name: "Stories" }).getByText("Café roster fix").isVisible(), "title not persisted");
+    await page.getByRole("list", { name: "Filter by competency" }).getByRole("button", { name: /conflict/i }).click();
+    const shown = await page.getByRole("navigation", { name: "Stories" }).getByRole("button").count();
+    expect(shown === 1, `conflict filter shows ${shown}`);
+  });
+
+  await check("story bank: drafts from the résumé, and ?new=1", async () => {
+    await page.goto(`${BASE}/dashboard/stories`);
+    await hydrated();
+    const draftBtn = page.getByRole("button", { name: "Draft from my résumé" }).first();
+    if (await draftBtn.count()) {
+      await draftBtn.click();
+      await page.getByRole("dialog").waitFor();
+      const before = await page.getByRole("navigation", { name: "Stories" }).getByRole("button").count();
+      await page.getByRole("dialog").getByRole("button", { name: /^Add \d/ }).click();
+      await page.getByRole("dialog").waitFor({ state: "hidden" });
+      const after = await page.getByRole("navigation", { name: "Stories" }).getByRole("button").count();
+      expect(after > before, "no drafts added");
+      const action = await page.locator("#story-action").inputValue();
+      expect(/^I /.test(action) && action.includes("["), `draft action: ${action}`);
+    }
+    const n = await page.getByRole("navigation", { name: "Stories" }).getByRole("button").count();
+    await page.goto(`${BASE}/dashboard/stories?new=1`);
+    await hydrated();
+    await page.waitForFunction((n) => document.querySelectorAll("nav[aria-label=Stories] button").length === n + 1, n, { timeout: 5000 });
+    expect((await page.locator("#story-title").inputValue()) === "Untitled story", "new story not selected");
+  });
+
+  await check("practice: a story opens its competency with notes", async () => {
+    await page.goto(`${BASE}/dashboard/practice?story=${id(60)}`);
+    await hydrated();
+    await page.locator("#question-h").waitFor();
+    expect((await page.locator("#practice-story").inputValue()) === id(60), "story not preselected");
+    await page.getByRole("button", { name: "Problem solving", pressed: true }).waitFor();
+  });
+
+  let firstQuestion = "";
+  await check("practice: typed answer gets scored, saved and a follow-up", async () => {
+    firstQuestion = await page.locator("#question-h").innerText();
+    await page.fill("#answer-text", ANSWER);
+    await page.getByRole("button", { name: "Get feedback" }).click();
+    await page.locator("#feedback-h").waitFor();
+    await page.getByText("Saved to your history").waitFor({ timeout: 5000 });
+    const band = await page.locator("#feedback-h").innerText();
+    expect(/Strong|Good/.test(band), `band for a full STAR answer: ${band}`);
+    await page.getByText("What they'd likely ask next").waitFor();
+    const answers = page.getByRole("region", { name: "Your answers to this question" }).getByRole("listitem");
+    expect((await answers.count()) >= 1, "history empty");
+    await page.getByRole("button", { name: "Answer the follow-up" }).click();
+    await page.waitForFunction((q) => document.querySelector("#question-h")?.textContent !== q, firstQuestion);
+    await page.getByText("Follow-up", { exact: true }).first().waitFor();
+  });
+
+  await check("practice: a weak answer scores low and names the gap", async () => {
+    await page.getByRole("button", { name: "Another question" }).click();
+    await page.fill("#answer-text", "We basically just worked on it together as a team and um it went fine in the end I think, so yeah.");
+    await page.getByRole("button", { name: "Get feedback" }).click();
+    await page.locator("#feedback-h").waitFor();
+    const band = await page.locator("#feedback-h").innerText();
+    expect(/Needs work|Developing/.test(band), `weak answer band: ${band}`);
+  });
+
+  await check("practice: spoken answer records, replays and measures delivery", async () => {
+    await page.getByRole("button", { name: "Try this question again" }).click();
+    await page.getByRole("radio", { name: "Speak" }).click();
+    await page.getByRole("button", { name: "Start recording" }).click();
+    await page.getByText("Recording…").waitFor({ timeout: 5000 });
+    await page.waitForTimeout(6500);
+    await page.getByRole("button", { name: "Stop recording" }).click();
+    await page.locator("audio").waitFor({ timeout: 5000 });
+    await page.getByText("Longest pause").waitFor();
+    await page.fill("#answer-transcript", ANSWER);
+    await page.getByRole("button", { name: "Get feedback" }).click();
+    await page.getByText("Saved to your history").waitFor({ timeout: 5000 });
+    await page.getByText(/Spoken ·/).first().waitFor();
+  });
+
+  await check("practice: a job's questions come from its posting", async () => {
+    await page.goto(`${BASE}/dashboard/practice?job=${id(40)}`);
+    await hydrated();
+    await page.getByRole("tab", { name: "A job", selected: true }).waitFor();
+    const n = await page.getByRole("list", { name: "Questions" }).getByRole("listitem").count();
+    expect(n >= 5, `job questions: ${n}`);
+  });
+
+  const axeSrc = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
+  const routes = ["/dashboard/stories", "/dashboard/practice", `/dashboard/practice?job=${id(40)}`];
+  await check("axe: no violations", async () => {
+    for (const r of routes) {
+      await page.goto(BASE + r);
+      await hydrated();
+      if (r === "/dashboard/practice") {
+        await page.fill("#answer-text", ANSWER);
+        await page.getByRole("button", { name: "Get feedback" }).click();
+        await page.locator("#feedback-h").waitFor();
+      }
+      await page.evaluate(axeSrc);
+      const v = await page.evaluate(async () => (await window.axe.run(document, { resultTypes: ["violations"] })).violations);
+      expect(!v.length, `${r}: ${v.map((x) => `${x.id} (${x.nodes.length}) ${x.nodes[0]?.target}`).join("; ")}`);
+    }
+  });
+
+  await check("phone width: no horizontal overflow", async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const r of routes) {
+      await page.goto(BASE + r);
+      await hydrated();
+      const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(over <= 1, `${r} overflows by ${over}px`);
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+  });
+
+  const real = errors.filter((e) => !/Failed to load resource: the server responded with a status of 404/.test(e));
+  await check("no console errors", async () => expect(!real.length, real.join("\n")));
+} catch (e) {
+  console.error(`FAIL ${step}: ${e.message.split("\n")[0]}`);
+  await page.screenshot({ path: "/tmp/check-phase5-failure.png", fullPage: true }).catch(() => {});
+  await b.close();
+  process.exit(1);
+}
+await b.close();
