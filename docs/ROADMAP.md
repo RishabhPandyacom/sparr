@@ -24,7 +24,7 @@ Rules for every phase:
 | **2. App shell & restyle** | New sidebar/topbar, `⌘K` command palette, every existing dashboard screen moved to the new system, a real "Today" home, drag-and-drop pipeline board, studio fit-to-width and focus mode, self-hosted Monaco. Dark mode deferred (below) | **done** |
 | **3. Job workspace** | Jobs as records (work mode, pay, deadline, priority, tags, source, linked résumé and cover letter); board, table and calendar views over one URL-driven filter; saved views; paste-a-posting capture; per-job page with keyword fit, interview rounds, tasks, notes and an automatic activity log; Today agenda and tasks; jobs in `⌘K`. Reminders by email move to phase 7 | **done** |
 | **4. Tailor engine & free tools** | One-click tailored résumé copies per job (bullets and skills reordered, headline set, only confirmed skills added); cover letters drafted from the user's own résumé lines; ATS readability check; one salary engine for the app and the web; public `/tools` (ATS checker, keyword finder, salary calculator, cover-letter generator) with FAQ and structured data | **done** |
-| **5. Interview lab** | STAR story bank, role question banks, voice practice in the browser (filler words, pace, replay), deeper rubrics, in-browser coding test runner | planned |
+| **5. Interview lab** | STAR story bank with coverage and résumé drafts; practice room (typed or spoken, recorded and measured in the browser, rubric feedback, follow-ups, history); a rule-based interviewer for chat rounds; a multiple-choice bank with explanations; coding rounds whose tests run in the browser in JavaScript or Python; a prep pack on every job page | **done** |
 | **6. Network, offers, insight** | Contacts and referral CRM with follow-up cadence, offer comparison, funnel analytics, auto-written weekly review | planned |
 | **7. Campus & platform** | Cohort admin and placement reports, Stripe billing, calendar feed, email reminders, onboarding, referrals, public profile | planned |
 
@@ -89,11 +89,42 @@ Rules for every phase:
   cover-letter generator reuse the app's pure engines client-side, so nothing
   typed is uploaded. The pages are static and say exactly that.
 
+- **One answer rubric, published (phase 5).** `src/lib/interview/answer.ts`
+  scores structure (situation, task, action, result), specifics, ownership
+  ("I" vs "we"), length, filler words and, when spoken, pace. Every point is a
+  named check the person can read, and the biggest gap picks the follow-up
+  question. The practice room, chat interviews and story rehearsal all use it.
+  It judges the shape of an answer, never whether it's true, and says so.
+- **Voice stays on the device.** Recording (MediaRecorder) and delivery
+  measurement (Web Audio) never upload anything. Live transcription uses the
+  browser's speech service, which can send audio to the browser's maker, so
+  it is off by default and the page says so; without it, people type the gist
+  and still get delivery numbers.
+- **The interviewer plans, then adapts.** Five questions from the topic
+  (opener, competencies the topic names, role questions when it names a role),
+  with one follow-up when an answer scores under the difficulty's bar. The
+  final score folds follow-up answers into the question they followed. It is
+  seeded by the session id, so a reload shows the same interview.
+- **Coding runs in the browser, scored by tests.** JavaScript runs in a fresh
+  Web Worker per run (killed after 4 s); Python runs on Pyodide, self-hosted
+  like Monaco. Every test case is checked against reference solutions in both
+  languages (`src/lib/coding/coding.test.ts`). Java was dropped rather than
+  kept review-only. Outcomes are reported by the browser, which is fine for
+  self-practice and must never be used to rank people.
+- **Stories are written by the person.** Drafts from the résumé take only
+  bullets with a number; the bullet becomes the action, and every other part
+  is a `[prompt]`.
+
 ## Known gaps (not hidden, not yet fixed)
 
-- Migration `0006_job_workspace.sql` is verified by the API tests and the mock
-  harness, not yet by `npm run db:reset` against real Postgres (no Docker in
-  the build environment). Run it before deploying.
+- Migrations `0006_job_workspace.sql` and `0007_interview_lab.sql` are
+  verified by the API tests and the mock harness, not yet by `npm run db:reset`
+  against real Postgres (no Docker in the build environment). Run them before
+  deploying; the story bank and practice history need 0007.
+- Coding test outcomes are self-reported by the browser (see above), and the
+  hidden tests ship to the page because the browser must run them.
+- Spoken answers are scored on the transcript or typed gist; the recording
+  itself is measured for pace and pauses only.
 - No reminders leave the app yet: due tasks and rounds show on Today and the
   calendar only. Email delivery is phase 7.
 

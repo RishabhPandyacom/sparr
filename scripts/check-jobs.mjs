@@ -93,8 +93,8 @@ https://example.com/careers/lumen-data`;
   await check("job page: add an interview round", async () => {
     await page.getByRole("button", { name: "Add round" }).click();
     await page.getByLabel("Round", { exact: true }).fill("Recruiter screen");
-    await page.getByLabel("When").fill("2027-01-12T10:30");
-    await page.getByLabel("With").fill("Dana");
+    await page.getByLabel("When", { exact: true }).fill("2027-01-12T10:30");
+    await page.getByLabel("With", { exact: true }).fill("Dana");
     await page.getByRole("button", { name: "Add round" }).last().click();
     await page.getByText(/Video · with Dana/).waitFor();
     await page.getByText("Round logged: Recruiter screen").waitFor();

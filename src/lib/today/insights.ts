@@ -90,7 +90,7 @@ export function upcoming(agenda: Agenda, now: Date, today: string, horizonDays =
       const t = Date.parse(e.occurs_at);
       return t >= now.getTime() && t <= end;
     })
-    .map((e) => ({ kind: "interview", at: e.occurs_at, title: e.title, job: e.job, href: `/dashboard/applications/${e.application_id}#rounds` }));
+    .map((e) => ({ kind: "interview", at: e.occurs_at, title: e.title, job: e.job, href: `/dashboard/applications/${e.application_id}#prep` }));
   const closing: UpcomingItem[] = agenda.deadlines
     .filter((x) => x.date >= today && x.date <= lastDay)
     .map((x) => ({ kind: "deadline", day: x.date, title: "Applications close", job: x.job, href: `/dashboard/applications/${x.job.id}` }));
