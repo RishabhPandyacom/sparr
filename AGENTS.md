@@ -270,6 +270,28 @@ app uses; it does **not** enforce RLS, so it is no substitute for a real
 
 ---
 
+## 6d. Job workspace (phase 3)
+
+- Every application is a record. Schema in `0006_job_workspace.sql`: new
+  `applications` columns plus `application_events` (history), `application_tasks`
+  (job-linked or standalone) and `application_views` (saved filters).
+- API: `backend/app/routers/applications.py` (jobs, events, views) and
+  `tasks.py` (tasks, `/api/agenda` for Today and the calendar). Only `note` and
+  `interview` events can be written by hand; the rest are logged by the API.
+  Anything attached to a job goes through `_own_application` first.
+- Pure logic in `src/lib/jobs/`: `model.ts` (labels, `blankApplication`,
+  `formatSalary`), `query.ts` (filters/sort/URL round-trip; a saved view is a
+  serialised query), `parse-posting.ts` (paste-a-posting reader: leaves a field
+  empty rather than guess), `dates.ts` (day vs instant handling). All tested.
+- UI in `src/components/jobs/`: `workspace.tsx` → board/table/calendar views and
+  `capture-dialog.tsx`; `job-page.tsx` → description + fit, rounds, tasks,
+  timeline, documents, details. `TaskList` is shared with Today (`up-next.tsx`).
+- `node scripts/check-jobs.mjs` drives the whole flow in a browser against the
+  harness (capture, job page, views, ⌘K, Today, axe, phone width). Restart the
+  harness first: the mock keeps the data a previous run created.
+
+---
+
 ## 7. Current state
 
 Feature-complete MVP. Auth, résumé/CV studio, cover letters, mock interviews
