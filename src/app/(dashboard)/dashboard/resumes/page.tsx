@@ -135,10 +135,10 @@ export default async function ResumesPage() {
                           className={cn(
                             "text-lg font-semibold leading-none tabular-nums",
                             r.last_score >= 72
-                              ? "text-emerald-600 dark:text-emerald-400"
+                              ? "text-[#1a7f4b]"
                               : r.last_score >= 55
-                                ? "text-amber-600 dark:text-amber-400"
-                                : "text-rose-600 dark:text-rose-400",
+                                ? "text-[#9a5b00]"
+                                : "text-[#b4233c]",
                           )}
                         >
                           {r.last_score}

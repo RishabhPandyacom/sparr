@@ -302,7 +302,7 @@ function PageGuides({ k }: { k: DocTokens }) {
               right: 4,
               top: 2,
               fontSize: "7pt",
-              color: "rgba(15,23,42,0.4)",
+              color: "rgba(15,23,42,0.62)",
               fontFamily: "ui-sans-serif, system-ui, sans-serif",
               letterSpacing: "0.04em",
             }}

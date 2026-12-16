@@ -25,7 +25,7 @@ export type PartProps = {
   k: DocTokens;
   editable: boolean;
   onChange: (c: ResumeContent) => void;
-  /** Notifies the studio which section the caret is in (drives the AI panel). */
+  /** Notifies the studio which section the caret is in (drives the Write panel). */
   onFocusSection?: (sectionId: string) => void;
 };
 
