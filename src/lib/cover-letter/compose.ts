@@ -41,12 +41,14 @@ export type CoverLetterDraft = {
 type Evidence = { text: string; where?: string; score: number };
 
 const BULLET = /^\s*[-•*▪◦‣]\s*/;
+/** Irregular past tenses the scorer's verb list doesn't carry. */
+const IRREGULAR = new Set(["rewrote", "wrote", "led", "ran", "built", "made", "taught", "grew", "won", "began", "drove", "took", "gave", "set", "cut", "oversaw", "undertook", "sold", "spoke", "brought", "kept", "found", "chose", "held", "met", "saw", "sent", "spent", "thought", "understood", "upheld"]);
 
 /** "Built a dashboard…" → "built a dashboard…", so it reads after "I". Proper nouns stay as written. */
 function asClause(bullet: string): { clause: string; verbFirst: boolean } {
   const s = bullet.replace(BULLET, "").trim().replace(/[.;:,]+$/, "");
   const first = s.split(/\s+/)[0]?.toLowerCase().replace(/[^a-z]/g, "") ?? "";
-  const verbFirst = ACTION_VERBS.has(first) && /^[A-Z][a-z]/.test(s);
+  const verbFirst = (ACTION_VERBS.has(first) || IRREGULAR.has(first)) && /^[A-Z][a-z]/.test(s);
   return { clause: verbFirst ? s[0].toLowerCase() + s.slice(1) : s, verbFirst };
 }
 

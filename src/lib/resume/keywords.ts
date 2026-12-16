@@ -55,6 +55,8 @@ const STOPWORDS = new Set([
   "accurate","timely","attention","detail","details","confidence","confident","maintain","maintaining","clear",
   "related","relevant","field","fields","degree","similar","equivalent","minimum","various","key","high","quality",
   "hybrid","remote","onsite","office","super","superannuation","package","per annum","annum","full-time","part-time","permanent","contract","based","location",
+  // verbs and nouns that describe the ad, not the job
+  "write","writes","every","everyday","daily","week","weeks","month","months","posting","sample","fictional","findings","insights","present","presenting",
 ]);
 
 /**
