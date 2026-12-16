@@ -55,7 +55,7 @@ export default async function InterviewResultsPage({
       </Link>
 
       {/* Score header */}
-      <Card>
+      <Card className="py-0">
         <CardContent className="flex flex-col items-center gap-4 py-8 text-center sm:flex-row sm:text-left">
           <div className="relative flex size-24 shrink-0 items-center justify-center">
             <svg className="size-24 -rotate-90">

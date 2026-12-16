@@ -72,6 +72,9 @@ export function ResumeStudio({
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
   const [zoom, setZoom] = useState(1);
+  // Fit the page to the canvas until the user zooms by hand.
+  const [autoFit, setAutoFit] = useState(true);
+  const pageRef = useRef<HTMLDivElement>(null);
   const [guides, setGuides] = useState(true);
   const [browsing, setBrowsing] = useState(false);
   const [, startTransition] = useTransition();
@@ -84,6 +87,26 @@ export function ResumeStudio({
   const lastPush = useRef(0);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!autoFit) return;
+    const main = canvasRef.current;
+    const page = pageRef.current;
+    if (!main || !page) return;
+    const fit = () => {
+      const current = parseFloat(page.style.zoom || "1") || 1;
+      const natural = page.getBoundingClientRect().width / current;
+      if (!natural) return;
+      const style = getComputedStyle(main);
+      const room = main.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const next = Math.max(0.5, Math.min(1, Math.floor((room / natural) * 20) / 20));
+      setZoom((z) => (z === next ? z : next));
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(main);
+    return () => ro.disconnect();
+  }, [autoFit, leftOpen, rightOpen]);
 
   const analysis = useMemo(
     () => analyzeResume(content, jobDescription || undefined),
@@ -285,15 +308,24 @@ export function ResumeStudio({
               variant="ghost"
               size="icon-xs"
               aria-label="Zoom out"
-              onClick={() => setZoom((z) => Math.max(0.5, +(z - 0.1).toFixed(2)))}
+              onClick={() => {
+                setAutoFit(false);
+                setZoom((z) => Math.max(0.5, +(z - 0.1).toFixed(2)));
+              }}
             >
               <Minus className="size-3" />
             </Button>
             <button
               type="button"
-              onClick={() => setZoom(1)}
+              onClick={() => {
+                if (autoFit) {
+                  setAutoFit(false);
+                  setZoom(1);
+                } else setAutoFit(true);
+              }}
               className="w-11 text-center text-xs tabular-nums text-muted-foreground hover:text-foreground"
-              title="Reset zoom"
+              title={autoFit ? "Fitted to width. Click for 100%" : "Fit to width"}
+              aria-label={autoFit ? "Zoom: fitted to width. Set to 100%" : `Zoom ${Math.round(zoom * 100)}%. Fit to width`}
             >
               {Math.round(zoom * 100)}%
             </button>
@@ -301,7 +333,10 @@ export function ResumeStudio({
               variant="ghost"
               size="icon-xs"
               aria-label="Zoom in"
-              onClick={() => setZoom((z) => Math.min(1.6, +(z + 0.1).toFixed(2)))}
+              onClick={() => {
+                setAutoFit(false);
+                setZoom((z) => Math.min(1.6, +(z + 0.1).toFixed(2)));
+              }}
             >
               <Plus className="size-3" />
             </Button>
@@ -394,6 +429,7 @@ export function ResumeStudio({
         >
           <div
             className="mx-auto w-fit rounded-lg shadow-xl ring-1 ring-black/10 print:rounded-none print:shadow-none print:ring-0"
+            ref={pageRef}
             style={{ zoom }}
             data-resume-canvas
           >

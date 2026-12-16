@@ -30,9 +30,9 @@ export default async function EditResumePage({
   }
 
   return (
-    // Cancel the dashboard shell's padding so the studio owns the whole viewport
-    // below the header — an editor with a gutter around it is a toy.
-    <div className="-m-6 h-[calc(100svh-3.5rem)]">
+    // The shell drops its padding and sidebar on this route (see AppFrame), so
+    // the studio owns the whole viewport below the 3.5rem topbar.
+    <div className="h-[calc(100svh-3.5rem)]">
       <ResumeStudio
         resumeId={resume.id}
         initialContent={content}

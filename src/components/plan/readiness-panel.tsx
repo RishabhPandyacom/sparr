@@ -5,20 +5,21 @@ import type { Readiness } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 
 export function ScoreRing({ score, size = 132 }: { score: number; size?: number }) {
-  const r = (size - 16) / 2;
+  const stroke = Math.max(6, Math.round(size / 13));
+  const r = (size - stroke - 4) / 2;
   const c = 2 * Math.PI * r;
   const tone = score >= 75 ? "var(--brand-success)" : score >= 50 ? "var(--brand-amber)" : "var(--brand-pink)";
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }} role="img" aria-label={`Readiness score ${score} out of 100`}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--brand-ink)" strokeOpacity={0.12} strokeWidth={12} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-paper-2)" strokeWidth={stroke} />
         <circle
           cx={size / 2}
           cy={size / 2}
           r={r}
           fill="none"
           stroke={tone}
-          strokeWidth={12}
+          strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={c - (c * score) / 100}
@@ -26,8 +27,8 @@ export function ScoreRing({ score, size = 132 }: { score: number; size?: number 
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="font-display text-4xl font-extrabold leading-none">{score}</span>
-        <span className="font-mono-label text-[10px] font-bold uppercase tracking-wider text-text-muted">of 100</span>
+        <span className="font-semibold leading-none tracking-[-0.03em]" style={{ fontSize: Math.round(size * 0.27) }}>{score}</span>
+        <span className="mt-1 text-[11px] text-fg-3">of 100</span>
       </div>
     </div>
   );
@@ -38,7 +39,7 @@ export function ChecksList({ checks }: { checks: Readiness["checks"] }) {
   return (
     <ul className="grid gap-2.5">
       {checks.map((c) => (
-        <li key={c.id} className="rounded-xl border-2 border-ink bg-white p-3">
+        <li key={c.id} className="rounded-xl border border-line bg-white p-3">
           <div className="flex items-start gap-2.5">
             {!c.assessed ? (
               <CircleDashed className="mt-0.5 size-4.5 shrink-0 text-text-muted" />

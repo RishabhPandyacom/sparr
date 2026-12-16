@@ -51,7 +51,7 @@ export function ProfileForm({
           <Check className="size-4" /> Saved
         </span>
       )}
-      <SubmitButton>Save changes</SubmitButton>
+      <div className="flex justify-end"><SubmitButton inline>Save changes</SubmitButton></div>
     </form>
   );
 }

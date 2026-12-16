@@ -10,7 +10,7 @@ export function SalaryRange({ estimate: e, compact = false }: { estimate: Salary
   const pos = (n: number) => `${Math.max(0, Math.min(100, ((n - lo) / (hi - lo)) * 100))}%`;
   return (
     <div>
-      <div className="relative mt-8 h-4 rounded-full border-2 border-ink bg-white">
+      <div className="relative mt-8 h-4 rounded-full border border-line bg-white">
         <div className="absolute inset-y-0 rounded-full bg-cyan" style={{ left: pos(e.low), width: `calc(${pos(e.high)} - ${pos(e.low)})` }} />
         {[
           { v: e.mid, label: "Mid", c: "bg-ink" },
@@ -29,9 +29,9 @@ export function SalaryRange({ estimate: e, compact = false }: { estimate: Salary
           ["Typical", e.mid],
           ["High", e.high],
         ].map(([k, v]) => (
-          <div key={k as string} className="rounded-xl border-2 border-ink bg-white p-2">
+          <div key={k as string} className="rounded-xl border border-line bg-white p-2">
             <dt className="font-mono-label text-[10px] font-bold uppercase text-text-muted">{k}</dt>
-            <dd className="font-display text-sm font-extrabold sm:text-base">{money(v as number, e.currency)}</dd>
+            <dd className="font-display text-sm font-semibold sm:text-base">{money(v as number, e.currency)}</dd>
           </div>
         ))}
       </dl>
@@ -43,10 +43,10 @@ export function SalaryRange({ estimate: e, compact = false }: { estimate: Salary
       {e.offer_comment && <p className="mt-1 text-xs text-text-secondary">{e.offer_comment}</p>}
       {!compact && (
         <>
-          <h3 className="mt-6 font-display text-base font-extrabold">How we got here</h3>
+          <h3 className="mt-6 font-display text-base font-semibold">How we got here</h3>
           <ul className="mt-2 grid gap-1.5">
             {e.breakdown.map((b) => (
-              <li key={b.label} className="flex items-baseline gap-3 rounded-lg border border-ink/20 bg-white px-3 py-1.5 text-sm">
+              <li key={b.label} className="flex items-baseline gap-3 rounded-lg border border-line-2 bg-white px-3 py-1.5 text-sm">
                 <span className="w-24 shrink-0 font-bold">{b.label}</span>
                 <span className="w-20 shrink-0 font-mono-label text-xs font-bold text-purple">{b.value}</span>
                 <span className="text-text-secondary">{b.effect}</span>
