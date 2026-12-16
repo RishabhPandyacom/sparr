@@ -169,8 +169,8 @@ const fixtures = {
     },
   ],
   practice_attempts: [
-    { user_id: "$USER", question_id: "prob-1", question_text: "Tell me about a complex problem you solved. How did you approach it?", competency: "problem-solving", mode: "typed", answer_text: "", score: 58, metrics: { words: 96 }, created_at: days(3) },
-    { user_id: "$USER", question_id: "prob-1", question_text: "Tell me about a complex problem you solved. How did you approach it?", competency: "problem-solving", mode: "spoken", answer_text: "", duration_seconds: 84, score: 74, metrics: { words: 190, wpm: 136 }, created_at: days(1) },
+    { user_id: "$USER", question_id: "prob-1", question_text: "Tell me about a complex problem you solved. How did you approach it?", competency: "problem-solving", mode: "typed", answer_text: "At my café job the weekly roster kept clashing with uni timetables, so I rebuilt it in a shared sheet and it mostly worked.", score: 58, metrics: { words: 96 }, created_at: days(3) },
+    { user_id: "$USER", question_id: "prob-1", question_text: "Tell me about a complex problem you solved. How did you approach it?", competency: "problem-solving", mode: "spoken", answer_text: "When I was on the café roster, my task was to stop shift clashes. I built a shared availability sheet, asked everyone to update it by Thursday, and cut last-minute swaps from about six a week to one.", duration_seconds: 84, score: 74, metrics: { words: 190, wpm: 136 }, created_at: days(1) },
   ],
 };
 

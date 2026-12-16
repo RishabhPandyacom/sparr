@@ -90,7 +90,7 @@ export function StoryBank({
   }
 
   return (
-    <div className="grid gap-5">
+    <div className="grid min-w-0 grid-cols-1 gap-5">
       <section aria-labelledby="coverage-h" className="rounded-2xl border border-line bg-white p-5">
         <div className="flex flex-wrap items-center gap-3">
           <h2 id="coverage-h" className="text-[15px] font-semibold">What your stories cover</h2>
@@ -150,7 +150,7 @@ export function StoryBank({
       ) : (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[320px_minmax(0,1fr)]">
           <nav aria-label="Stories" className="min-w-0">
-            <ul className="grid gap-2">
+            <ul className="grid grid-cols-1 gap-2">
               {shown.map((s) => {
                 const r = scoreStory(s);
                 return (
@@ -369,10 +369,30 @@ function DraftsDialog({
   source: string | null;
   onAdd: (picked: StoryInput[]) => void;
 }) {
-  const [picked, setPicked] = useState<number[]>([]);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-[560px]">
+        {/* Content mounts on open, so every opening starts with all drafts ticked. */}
+        <DraftPicker drafts={drafts} source={source} onAdd={onAdd} onCancel={() => onOpenChange(false)} />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function DraftPicker({
+  drafts,
+  source,
+  onAdd,
+  onCancel,
+}: {
+  drafts: StoryInput[];
+  source: string | null;
+  onAdd: (picked: StoryInput[]) => void;
+  onCancel: () => void;
+}) {
+  const [picked, setPicked] = useState<number[]>(() => drafts.map((_, i) => i));
+  return (
+    <>
         <div className="border-b border-line px-5 pb-4 pt-5">
           <DialogTitle className="text-lg">Draft stories from your résumé</DialogTitle>
           <DialogDescription className="mt-1 text-fg-3">
@@ -407,12 +427,11 @@ function DraftsDialog({
           })}
         </ul>
         <div className="flex items-center justify-end gap-2 border-t border-line bg-paper px-5 py-3.5">
-          <MiniButton onClick={() => onOpenChange(false)}>Cancel</MiniButton>
+          <MiniButton onClick={onCancel}>Cancel</MiniButton>
           <MiniButton tone="solid" className="h-9 px-4" disabled={!picked.length} onClick={() => onAdd(picked.map((i) => drafts[i]))}>
             Add {picked.length || ""} {picked.length === 1 ? "draft" : "drafts"}
           </MiniButton>
         </div>
-      </DialogContent>
-    </Dialog>
+    </>
   );
 }
