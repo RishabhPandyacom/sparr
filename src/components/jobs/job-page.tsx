@@ -22,6 +22,8 @@ import { RoundsPanel } from "./rounds";
 import { TaskList } from "./tasks";
 import { Timeline } from "./timeline";
 import { Panel } from "./kit";
+import { PrepPanel } from "./prep-panel";
+import type { PrepPack } from "@/lib/interview/prep";
 
 export type DocOption = { id: string; title: string; primary?: boolean };
 
@@ -44,11 +46,13 @@ export function JobPage({
   resumes,
   letters,
   fit,
+  prep,
 }: {
   detail: JobDetail;
   resumes: DocOption[];
   letters: DocOption[];
   fit: Fit | null;
+  prep: PrepPack;
 }) {
   const router = useRouter();
   const [app, setApp] = useState(detail.application);
@@ -132,6 +136,7 @@ export function JobPage({
             rounds={events.filter((e) => e.kind === "interview")}
             onChange={reload}
           />
+          <PrepPanel jobId={app.id} prep={prep} hasPosting={(app.job_description ?? "").trim().length > 60} />
           <Timeline applicationId={app.id} events={events} onChange={reload} />
         </div>
         <aside className="flex min-w-0 flex-col gap-5" aria-label="Job details">

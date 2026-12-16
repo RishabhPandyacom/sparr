@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
 import { apiServer } from "@/lib/api/server";
-import type { JobDetail } from "@/lib/api/types";
+import type { JobDetail, StoryRow } from "@/lib/api/types";
+import { buildPrepPack } from "@/lib/interview/prep";
 import { normalizeContent } from "@/lib/resume/schema";
 import { matchKeywords } from "@/lib/resume/keywords";
 import { JobPage, type DocOption, type Fit } from "@/components/jobs/job-page";
@@ -18,8 +19,9 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
   const user = await requireUser();
   const supabase = await createClient();
 
-  const [detail, { data: resumes }, { data: letters }] = await Promise.all([
+  const [detail, stories, { data: resumes }, { data: letters }] = await Promise.all([
     apiServer<JobDetail>(`/api/applications/${encodeURIComponent(id)}`),
+    apiServer<StoryRow[]>("/api/stories"),
     supabase
       .from("resumes")
       .select("id, title, is_primary, content, doc_type, updated_at")
@@ -59,5 +61,7 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
   const resumeOptions: DocOption[] = (resumes ?? []).map((r) => ({ id: r.id, title: r.title, primary: r.is_primary }));
   const letterOptions: DocOption[] = (letters ?? []).map((l) => ({ id: l.id, title: l.title }));
 
-  return <JobPage detail={detail} resumes={resumeOptions} letters={letterOptions} fit={fit} />;
+  const prep = buildPrepPack({ jobId: app.id, role: app.role, jobDescription: app.job_description ?? "", stories: stories ?? [] });
+
+  return <JobPage detail={detail} resumes={resumeOptions} letters={letterOptions} fit={fit} prep={prep} />;
 }

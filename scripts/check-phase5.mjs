@@ -173,6 +173,22 @@ try {
     await hydrated();
   };
 
+  await check("job page: prep pack matches the posting and links into practice", async () => {
+    await page.goto(`${BASE}/dashboard/applications/${id(40)}`);
+    await hydrated();
+    const panel = page.getByRole("region", { name: "Interview prep" });
+    await panel.waitFor();
+    const items = panel.locator("ol > li");
+    expect((await items.count()) >= 4, `prep items: ${await items.count()}`);
+    await panel.getByText(/the posting mentions/).first().waitFor();
+    const second = items.nth(1);
+    const question = (await second.locator("p").first().innerText()).trim();
+    await Promise.all([page.waitForURL(/\/dashboard\/practice\?job=/), second.getByRole("link", { name: /^Practise:/ }).click()]);
+    await hydrated();
+    expect((await page.locator("#question-h").innerText()).trim() === question, "practice opened a different question");
+    await page.getByRole("tab", { name: "A job", selected: true }).waitFor();
+  });
+
   const resultPages = [];
   await check("mock interview: bank questions, a follow-up on a thin answer, rubric results", async () => {
     await resetAllowance();
@@ -275,7 +291,7 @@ try {
   });
 
   const axeSrc = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
-  const routes = ["/dashboard/stories", "/dashboard/practice", `/dashboard/practice?job=${id(40)}`, ...resultPages];
+  const routes = ["/dashboard/stories", "/dashboard/practice", `/dashboard/practice?job=${id(40)}`, `/dashboard/applications/${id(40)}`, "/dashboard/interviews/new", ...resultPages];
   await check("axe: no violations", async () => {
     for (const r of routes) {
       await page.goto(BASE + r);

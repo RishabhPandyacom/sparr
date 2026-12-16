@@ -44,7 +44,7 @@ export function UpNext({ agenda, className }: { agenda: Agenda; className?: stri
                 const Icon = it.kind === "interview" ? CalendarClock : Flag;
                 const when =
                   it.kind === "interview"
-                    ? formatInstant(it.at)
+                    ? `${formatInstant(it.at)} · open prep`
                     : `${formatDay(it.day, { weekday: "short", day: "numeric", month: "short" })} · ${relativeDays(it.day, today!)}`;
                 return (
                   <li key={`${it.kind}-${it.kind === "interview" ? it.at : it.day}-${it.job?.id}`}>

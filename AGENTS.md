@@ -318,6 +318,34 @@ app uses; it does **not** enforce RLS, so it is no substitute for a real
 
 ---
 
+## 6f. Interview lab (phase 5)
+
+- Engines in `src/lib/interview/` (pure, tested): `bank.ts` (competencies,
+  behavioural and role questions), `answer.ts` (the answer rubric and the
+  follow-up it picks), `stories.ts` (STAR checks, coverage, résumé drafts),
+  `prep.ts` (a job's prep pack), `practice.ts` (practice-room logic),
+  `interviewer.ts` (chat rounds) and `mcq.ts` (multiple-choice bank).
+- Data: `0007_interview_lab.sql` adds `stories` and `practice_attempts`; the
+  API is `backend/app/routers/stories.py` (`/api/stories`,
+  `/api/practice-attempts`), which checks a linked job or story is the
+  caller's (`_own_application`, `_own_story`).
+- Screens: `/dashboard/stories` (`src/components/stories/`), `/dashboard/practice`
+  (`src/components/practice/`; `use-recorder.ts` keeps audio on the device),
+  and the prep panel on the job page (`src/components/jobs/prep-panel.tsx`).
+- Mock interviews: the mock provider delegates to `interviewer.ts`, `mcq.ts`
+  and `src/lib/coding/grade.ts`. Scores always come from the rubric or the
+  tests, never from provider text.
+- Coding: `src/lib/coding/problems.ts` (bank, starters), `runner.ts` (JS worker,
+  Pyodide worker), `grade.ts` (comparison, complexity estimate, review). Every
+  test case must pass `reference.ts` in JS, and the Python references must
+  pass too (run them with python3 when you add a problem). Pyodide is copied
+  to `public/pyodide` by `scripts/copy-pyodide.mjs` (gitignored).
+- `node scripts/check-phase5.mjs` drives all of it against a fresh harness,
+  using Chromium's fake microphone. It resets the demo user's interview
+  allowance through the mock REST API.
+
+---
+
 ## 7. Current state
 
 Feature-complete MVP. Auth, résumé/CV studio, cover letters, mock interviews
@@ -332,8 +360,9 @@ signup and auto-creates the profile, a free subscription and a `usage_credits`
 row. The free plan allows 3 mock interviews per month, and that gating is live —
 interview creation checks it.
 
-The coding interview round uses Monaco. Interview screens (and only those) are
-wrapped in `AntiCheatBoundary`, which disables paste and right-click.
+The coding interview round uses Monaco, and its tests run in the browser
+(JavaScript in a worker, Python on Pyodide). Interview screens (and only those)
+are wrapped in `AntiCheatBoundary`, which disables paste and right-click.
 
 Plausible next steps, if asked: real LLM wiring (see the constraint in §1 first),
 Stripe in `src/lib/billing/providers/stripe.ts`, more coding languages,
