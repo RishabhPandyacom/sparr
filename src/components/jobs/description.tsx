@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, FileSearch, Minus, PenLine } from "lucide-react";
+import { Check, FileSearch, Minus, PenLine, Scissors } from "lucide-react";
 import type { Application } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
-import type { Fit } from "./job-page";
+import type { DocOption, Fit } from "./job-page";
+import { TailorDialog } from "./tailor-dialog";
 import { Hint, MiniButton, Panel } from "./kit";
 
 const MAX = 20000;
@@ -14,10 +15,12 @@ const MAX = 20000;
 export function DescriptionPanel({
   app,
   fit,
+  resumes,
   onPatch,
 }: {
   app: Application;
   fit: Fit | null;
+  resumes: DocOption[];
   onPatch: (v: Partial<Application>) => Promise<boolean>;
 }) {
   const [editing, setEditing] = useState(false);
@@ -107,12 +110,13 @@ export function DescriptionPanel({
         </Hint>
       )}
 
-      {!editing && jd && <FitCard fit={fit} />}
+      {!editing && jd && <FitCard fit={fit} app={app} resumes={resumes} />}
     </Panel>
   );
 }
 
-function FitCard({ fit }: { fit: Fit | null }) {
+function FitCard({ fit, app, resumes }: { fit: Fit | null; app: Application; resumes: DocOption[] }) {
+  const [tailoring, setTailoring] = useState(false);
   if (!fit) {
     return (
       <div className="mt-5 border-t border-line pt-4 text-sm text-fg-3">
@@ -141,13 +145,17 @@ function FitCard({ fit }: { fit: Fit | null }) {
           </h3>
           <p className="text-[13px] text-fg-3">
             Measured against{" "}
-            <Link href={`/dashboard/resumes/${fit.resumeId}/edit`} className="font-medium text-fg-2 hover:underline">
+            <Link href={`/dashboard/resumes/${fit.resumeId}/edit?job=${app.id}`} className="font-medium text-fg-2 hover:underline">
               {fit.resumeTitle}
             </Link>
             {fit.linked ? ", the résumé linked to this job." : ". Link a résumé under Documents to measure that one instead."}
           </p>
         </div>
+        <MiniButton tone="outline" onClick={() => setTailoring(true)}>
+          <Scissors /> Tailor a copy
+        </MiniButton>
       </div>
+      <TailorDialog key={String(tailoring)} open={tailoring} onOpenChange={setTailoring} app={app} resumes={resumes} fit={fit} />
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <KeywordList title="Already covered" icon={Check} words={fit.matched} tone="bg-mint text-[#14532d]" empty="None yet." />
         <KeywordList

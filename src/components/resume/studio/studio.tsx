@@ -54,6 +54,7 @@ export function ResumeStudio({
   templateSlug,
   shareSlug,
   isPublic,
+  job,
 }: {
   resumeId: string;
   initialContent: ResumeContent;
@@ -61,14 +62,16 @@ export function ResumeStudio({
   templateSlug: string;
   shareSlug: string | null;
   isPublic: boolean;
+  /** Set when opened from a job: its posting preloads the Tailor tab. */
+  job?: { id: string; company: string; role: string; jobDescription: string; tailored: boolean } | null;
 }) {
   const [content, setContent] = useState(initialContent);
   const [title, setTitle] = useState(initialTitle);
   const [slug, setSlug] = useState(templateSlug);
   const [saveState, setSaveState] = useState<SaveState>("idle");
-  const [jobDescription, setJobDescription] = useState("");
+  const [jobDescription, setJobDescription] = useState(job?.jobDescription ?? "");
   const [leftTab, setLeftTab] = useState<LeftTab>("sections");
-  const [rightTab, setRightTab] = useState<RightTab>("score");
+  const [rightTab, setRightTab] = useState<RightTab>(job?.jobDescription ? "tailor" : "score");
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
   const [zoom, setZoom] = useState(1);
@@ -239,6 +242,21 @@ export function ResumeStudio({
   return (
     <div className="flex h-full flex-col bg-muted/40">
       <style>{printStyles}</style>
+
+      {job && (
+        <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-brand/15 bg-brand-soft px-4 py-2 text-[13px] text-brand-2 print:hidden">
+          <span>
+            {job.tailored ? "Tailored copy for " : "Working on "}
+            <span className="font-semibold">
+              {job.role} · {job.company}
+            </span>
+            {job.tailored && ". Bullets and skills were reordered; your wording is unchanged. The Tailor tab shows what's still missing."}
+          </span>
+          <Link href={`/dashboard/applications/${job.id}`} className="ml-auto font-medium underline-offset-2 hover:underline">
+            Back to the job
+          </Link>
+        </div>
+      )}
 
       {/* Toolbar */}
       <header className="z-20 flex shrink-0 flex-wrap items-center gap-2 border-b bg-background px-3 py-2 print:hidden">
