@@ -7,7 +7,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-body);
+  --font-sans: var(--font-geist);
   --font-mono: var(--font-mono-label);
   --font-heading: var(--font-display);
   --font-display: var(--font-display);
@@ -65,6 +65,33 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+
+  /* ---- Sparr design system v2 (paper / ink / one accent) -------------------
+     Used by marketing + auth now; the dashboard migrates in phase 2. */
+  --color-paper: #fbfaf8;
+  --color-paper-2: #f4f2ed;
+  --color-line: #e8e4dc;
+  --color-line-2: #d8d3c8;
+  --color-fg: #171512;
+  --color-fg-2: #55504a;
+  --color-fg-3: #7a746a;
+  --color-night: #121110;
+  --color-night-2: #1b1917;
+  --color-brand: #5b3df5;
+  --color-brand-2: #4a2fd8;
+  --color-brand-soft: #eeeaff;
+  --color-peach: #ffe6d4;
+  --color-mint: #d9f2e2;
+  --color-sky: #dbe9ff;
+  --color-butter: #fff0bf;
+  --color-rose: #ffdfe8;
+  --color-lilac: #e9e2ff;
+  --font-ui: var(--font-geist);
+  --font-serif: var(--font-instrument);
+  --font-code: var(--font-geist-mono);
+  --shadow-soft: 0 1px 2px rgb(23 21 18 / 0.04), 0 8px 24px -8px rgb(23 21 18 / 0.1);
+  --shadow-lift: 0 2px 4px rgb(23 21 18 / 0.04), 0 24px 60px -16px rgb(23 21 18 / 0.18);
+  --shadow-window: 0 0 0 1px rgb(23 21 18 / 0.06), 0 2px 6px rgb(23 21 18 / 0.05), 0 40px 90px -30px rgb(23 21 18 / 0.35);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -279,5 +306,105 @@
 @media (prefers-reduced-motion: reduce) {
   .beam-card {
     animation: none;
+  }
+}
+
+/* ---- v2 marketing primitives -------------------------------------------- */
+html {
+  scroll-behavior: auto; /* Lenis owns smooth scrolling; native stays instant. */
+}
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.mk {
+  font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: "ss01", "cv11";
+  color: var(--color-fg);
+  background: var(--color-paper);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.mk ::selection {
+  background: var(--color-brand);
+  color: #fff;
+}
+.mk .serif {
+  font-family: var(--font-instrument), ui-serif, Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Hairline grid texture behind the hero. */
+.mk-grid {
+  background-image:
+    linear-gradient(to right, rgb(23 21 18 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(23 21 18 / 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%);
+}
+.mk-noise {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.5'/></svg>");
+}
+
+/* FAQ accordion without JS: <details> with an animated chevron. */
+.mk details > summary {
+  list-style: none;
+}
+.mk details > summary::-webkit-details-marker {
+  display: none;
+}
+.mk details[open] .mk-chev {
+  transform: rotate(45deg);
+}
+
+@keyframes mk-shimmer {
+  to {
+    background-position: 200% center;
+  }
+}
+.mk-shimmer {
+  background-image: linear-gradient(100deg, var(--color-fg) 35%, var(--color-brand) 50%, var(--color-fg) 65%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: mk-shimmer 6s linear infinite;
+}
+@keyframes mk-marquee-x {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.mk-marquee {
+  animation: mk-marquee-x 45s linear infinite;
+}
+@keyframes mk-pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgb(91 61 245 / 0.35);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgb(91 61 245 / 0);
+  }
+}
+.mk-pulse {
+  animation: mk-pulse-ring 2.2s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-shimmer,
+  .mk-marquee,
+  .mk-pulse {
+    animation: none !important;
+  }
+  .mk-shimmer {
+    color: var(--color-fg);
+    background: none;
   }
 }
