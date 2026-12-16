@@ -23,6 +23,9 @@ import { TaskList } from "./tasks";
 import { Timeline } from "./timeline";
 import { Panel } from "./kit";
 import { PrepPanel } from "./prep-panel";
+import { PeoplePanel } from "@/components/network/job-people";
+import { OfferCard } from "@/components/offers/offer-card";
+import type { Network, Offer } from "@/lib/api/types";
 import type { PrepPack } from "@/lib/interview/prep";
 
 export type DocOption = { id: string; title: string; primary?: boolean };
@@ -47,12 +50,18 @@ export function JobPage({
   letters,
   fit,
   prep,
+  network,
+  offer,
+  myName,
 }: {
   detail: JobDetail;
   resumes: DocOption[];
   letters: DocOption[];
   fit: Fit | null;
   prep: PrepPack;
+  network: Network;
+  offer: Offer | null;
+  myName: string | null;
 }) {
   const router = useRouter();
   const [app, setApp] = useState(detail.application);
@@ -149,6 +158,8 @@ export function JobPage({
               empty="Follow-ups, prep and paperwork for this job."
             />
           </Panel>
+          {(offer || app.status === "offer") && <OfferCard jobId={app.id} offer={offer} />}
+          <PeoplePanel job={{ id: app.id, company: app.company, role: app.role }} network={network} myName={myName} />
           <DocumentsCard app={app} resumes={resumes} letters={letters} onPatch={patch} />
           <DetailsCard app={app} onPatch={patch} />
         </aside>
