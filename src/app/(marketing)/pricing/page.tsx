@@ -41,6 +41,7 @@ export default function PricingPage() {
         <div aria-hidden className="mk-grid absolute inset-x-0 top-0 -z-10 h-[420px]" />
         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
           <SectionHead
+            as="h1"
             eyebrow="Pricing"
             title={
               <>

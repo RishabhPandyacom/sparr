@@ -74,7 +74,7 @@
   --color-line-2: #d8d3c8;
   --color-fg: #171512;
   --color-fg-2: #55504a;
-  --color-fg-3: #7a746a;
+  --color-fg-3: #6e685f; /* ≥4.5:1 on paper, paper-2 and all pastel tints */
   --color-night: #121110;
   --color-night-2: #1b1917;
   --color-brand: #5b3df5;
@@ -340,6 +340,31 @@ html.lenis body {
   font-family: var(--font-instrument), ui-serif, Georgia, serif;
   font-weight: 400;
   letter-spacing: -0.01em;
+}
+
+/* Entrance animation in CSS, not JS: content is visible without JavaScript and
+   the hero paints on first frame instead of waiting for hydration. */
+@keyframes mk-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.mk-rise {
+  animation: mk-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-rise {
+    animation: none;
+  }
+}
+/* Overscroll / rubber-band area matches the marketing canvas. */
+html:has(.mk) body {
+  background: var(--color-paper);
 }
 
 /* Hairline grid texture behind the hero. */

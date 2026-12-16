@@ -64,7 +64,7 @@ export function HeaderShell() {
     >
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-5 sm:px-8">
         <Logo />
-        <nav aria-label="Primary" className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 md:flex">
+        <nav aria-label="Primary" className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 lg:flex">
           {NAV.map((n) => (
             <Link
               key={n.href}
@@ -75,7 +75,7 @@ export function HeaderShell() {
             </Link>
           ))}
         </nav>
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="ml-auto mr-1 hidden items-center gap-2 md:flex lg:mr-0">
           {signedIn ? (
             <MkButton href="/dashboard" variant="primary">
               Open dashboard
@@ -93,7 +93,7 @@ export function HeaderShell() {
         </div>
         <button
           type="button"
-          className="flex size-10 items-center justify-center rounded-full text-fg hover:bg-fg/5 md:hidden"
+          className="flex size-10 items-center justify-center rounded-full text-fg hover:bg-fg/5 lg:hidden"
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
           aria-controls="mobile-menu"
@@ -104,7 +104,7 @@ export function HeaderShell() {
       </div>
 
       {open && (
-        <div id="mobile-menu" className="border-t border-line bg-paper md:hidden">
+        <div id="mobile-menu" className="border-t border-line bg-paper lg:hidden">
           <div className="mx-auto flex max-w-[1200px] flex-col gap-1 px-5 pb-6 pt-3">
             {NAV.map((n) => (
               <Link

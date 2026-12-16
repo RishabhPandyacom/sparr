@@ -51,12 +51,10 @@ export const metadata: Metadata = {
   },
   description: SITE.description,
   applicationName: SITE.name,
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: SITE.name,
     locale: SITE.locale,
-    url: "/",
     title: `${SITE.name} — ${SITE.tagline}`,
     description: SITE.description,
   },
