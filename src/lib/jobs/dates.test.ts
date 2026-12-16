@@ -1,0 +1,20 @@
+import { describe, expect, it } from "vitest";
+import { daysUntil, dueLabel, formatDay } from "./dates";
+
+describe("job dates", () => {
+  it("formats calendar days without shifting them", () => {
+    expect(formatDay("2027-01-14")).toBe("14 Jan");
+    expect(formatDay("2027-12-31", { day: "numeric", month: "long", year: "numeric" })).toBe("31 December 2027");
+  });
+  it("counts whole days across month and year ends", () => {
+    expect(daysUntil("2027-01-01", "2026-12-31")).toBe(1);
+    expect(daysUntil("2026-12-01", "2026-12-16")).toBe(-15);
+  });
+  it("labels due dates", () => {
+    expect(dueLabel("2026-12-16", "2026-12-16")).toBe("today");
+    expect(dueLabel("2026-12-17", "2026-12-16")).toBe("tomorrow");
+    expect(dueLabel("2026-12-13", "2026-12-16")).toBe("3 days ago");
+    expect(dueLabel("2026-12-20", "2026-12-16")).toBe("in 4 days");
+    expect(dueLabel("2027-01-20", "2026-12-16")).toBe("20 Jan");
+  });
+});
