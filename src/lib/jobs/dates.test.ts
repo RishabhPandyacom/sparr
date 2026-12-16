@@ -18,3 +18,16 @@ describe("job dates", () => {
     expect(dueLabel("2027-01-20", "2026-12-16")).toBe("20 Jan");
   });
 });
+
+describe("monthGrid", () => {
+  it("starts on a Monday and covers the month", async () => {
+    const { monthGrid } = await import("./dates");
+    const g = monthGrid(2027, 1); // February 2027 starts on a Monday
+    expect(g).toHaveLength(42);
+    expect(g[0]).toBe("2027-02-01");
+    const m = monthGrid(2026, 11); // December 2026 starts on a Tuesday
+    expect(m[0]).toBe("2026-11-30");
+    expect(m).toContain("2026-12-31");
+    expect(m[41]).toBe("2027-01-10");
+  });
+});
