@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from .config import get_settings
-from .routers import account, applications, career_plans, stories, tasks, tools
+from .routers import account, applications, career_plans, network, offers, stories, tasks, tools
 
 VERSION = "1.0.0"
 
@@ -61,6 +61,10 @@ def create_app() -> FastAPI:
     app.include_router(tasks.agenda_router)
     app.include_router(stories.router)
     app.include_router(stories.attempts_router)
+    app.include_router(network.router)
+    app.include_router(network.links_router)
+    app.include_router(offers.router)
+    app.include_router(offers.insights_router)
     app.include_router(account.router)
     return app
 
