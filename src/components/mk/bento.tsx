@@ -141,7 +141,7 @@ export function Bento() {
                 {"\n  "}
                 <span className="text-[#c9bcff]">const</span> seen = <span className="text-[#c9bcff]">new</span> Map();
                 {"\n  "}
-                <span className="text-white/40">{"// one pass, O(n)"}</span>
+                <span className="text-white/55">{"// one pass, O(n)"}</span>
                 {"\n}"}
               </pre>
             </Tile>

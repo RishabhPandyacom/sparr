@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Check } from "lucide-react";
-import { MkButton } from "@/components/mk/mk-button";
+import { WaitlistForm } from "@/components/mk/waitlist-form";
 
 export const metadata: Metadata = {
   title: "Auto-Apply Job Board waitlist",
@@ -29,9 +29,9 @@ export default function WaitlistPage() {
             </li>
           ))}
         </ul>
-        <MkButton href="/dashboard/job-board" variant="brand" size="lg" arrow className="mt-10">
-          Join the waitlist
-        </MkButton>
+        <div className="mt-12 w-full max-w-[460px]">
+          <WaitlistForm />
+        </div>
       </div>
     </section>
   );

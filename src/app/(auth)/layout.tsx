@@ -12,16 +12,18 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   return (
     <div className="mk grid min-h-svh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
       <div className="flex flex-col px-6 py-8 sm:px-12 lg:px-16">
-        <Logo />
-        <div className="flex flex-1 items-center">
+        <header>
+          <Logo />
+        </header>
+        <main className="flex flex-1 items-center">
           <div className="mx-auto w-full max-w-[400px] py-12">{children}</div>
-        </div>
-        <p className="text-[12.5px] leading-relaxed text-fg-3">
+        </main>
+        <footer className="text-[12.5px] leading-relaxed text-fg-3">
           Rule-based and private. Export or delete your data any time.
-        </p>
+        </footer>
       </div>
 
-      <aside className="relative hidden overflow-hidden bg-night text-white lg:flex lg:flex-col lg:justify-center lg:px-14">
+      <aside aria-label="About Sparr" className="relative hidden overflow-hidden bg-night text-white lg:flex lg:flex-col lg:justify-center lg:px-14">
         <div
           aria-hidden
           className="absolute -right-24 -top-24 h-[520px] w-[520px] rounded-full opacity-50 blur-3xl"
