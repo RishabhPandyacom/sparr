@@ -9,14 +9,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ActionButton, FormBanner, FormField } from "@/components/plan/form-kit";
 import { cn } from "@/lib/utils";
+import { STATUSES } from "@/lib/jobs/model";
 
-const COLUMNS: { status: AppStatus; label: string; dot: string }[] = [
-  { status: "wishlist", label: "Wishlist", dot: "bg-line-2" },
-  { status: "applied", label: "Applied", dot: "bg-[#8f7cf8]" },
-  { status: "interviewing", label: "Interviewing", dot: "bg-brand" },
-  { status: "offer", label: "Offer", dot: "bg-[#1a7f4b]" },
-  { status: "rejected", label: "Rejected", dot: "bg-[#d92d4b]" },
-];
+const COLUMNS = STATUSES;
 
 const blank = { company: "", role: "", status: "wishlist" as AppStatus, job_url: "", location: "", notes: "" };
 

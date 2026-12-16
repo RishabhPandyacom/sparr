@@ -4,9 +4,10 @@ clear message before anything touches the database."""
 from __future__ import annotations
 
 import re
+from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 _CTRL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 
@@ -75,43 +76,167 @@ class ReadinessRequest(BaseModel):
     job_description: Annotated[str, Field(max_length=8000)] | None = None
 
 
-class ApplicationCreate(BaseModel):
+WorkMode = Literal["onsite", "hybrid", "remote"]
+Currency3 = Annotated[str, Field(pattern=r"^[A-Z]{3}$")]
+DateStr = Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$")]
+
+_TAG = re.compile(r"^[\w][\w .+#&/-]{0,29}$")
+
+
+class _ApplicationFields(BaseModel):
+    """Shared validation for create and update."""
+
+    job_url: Annotated[str, Field(max_length=500)] | None = None
+    location: Annotated[str, Field(max_length=120)] | None = None
+    notes: Annotated[str, Field(max_length=4000)] | None = None
+    applied_on: DateStr | None = None
+    job_description: Annotated[str, Field(max_length=20000)] | None = None
+    work_mode: WorkMode | None = None
+    source: Annotated[str, Field(max_length=60)] | None = None
+    salary_min: Annotated[int, Field(ge=0, le=5_000_000)] | None = None
+    salary_max: Annotated[int, Field(ge=0, le=5_000_000)] | None = None
+    currency: Currency3 | None = None
+    deadline: DateStr | None = None
+    priority: Annotated[int, Field(ge=0, le=3)] | None = None
+    tags: Annotated[list[str], Field(max_length=12)] | None = None
+    resume_id: Annotated[str, Field(max_length=40)] | None = None
+    cover_letter_id: Annotated[str, Field(max_length=40)] | None = None
+
+    @field_validator("job_url")
+    @classmethod
+    def _url(cls, v):
+        if v and not re.match(r"^https?://", v):
+            raise ValueError("Job link must start with http:// or https://")
+        return v
+
+    @field_validator("location", "notes", "job_description", "source", mode="before")
+    @classmethod
+    def _strip_text(cls, v):
+        return _clean(v) if isinstance(v, str) else v
+
+    @field_validator("tags")
+    @classmethod
+    def _tags(cls, v):
+        if v is None:
+            return v
+        out: list[str] = []
+        for raw in v:
+            tag = _clean(str(raw)).lower()
+            if not tag:
+                continue
+            if not _TAG.match(tag):
+                raise ValueError(f"Tags can use letters, numbers and - . + # & / (max 30): {tag[:30]!r}")
+            if tag not in out:
+                out.append(tag)
+        return out
+
+    def _check_salary(self):
+        if self.salary_min is not None and self.salary_max is not None and self.salary_min > self.salary_max:
+            raise ValueError("The salary minimum is higher than the maximum.")
+        return self
+
+
+class ApplicationCreate(_ApplicationFields):
     company: Annotated[str, Field(min_length=1, max_length=120)]
     role: Annotated[str, Field(min_length=1, max_length=120)]
     status: Status = "wishlist"
-    job_url: Annotated[str, Field(max_length=500)] | None = None
-    location: Annotated[str, Field(max_length=120)] | None = None
-    notes: Annotated[str, Field(max_length=2000)] | None = None
-    applied_on: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
 
     @field_validator("company", "role", mode="before")
     @classmethod
     def _strip(cls, v):
         return _clean(v) if isinstance(v, str) else v
 
-    @field_validator("job_url")
-    @classmethod
-    def _url(cls, v):
-        if v and not re.match(r"^https?://", v):
-            raise ValueError("Job link must start with http:// or https://")
-        return v
+    @model_validator(mode="after")
+    def _salary(self):
+        return self._check_salary()
 
 
-class ApplicationUpdate(BaseModel):
+class ApplicationUpdate(_ApplicationFields):
     company: Annotated[str, Field(min_length=1, max_length=120)] | None = None
     role: Annotated[str, Field(min_length=1, max_length=120)] | None = None
     status: Status | None = None
-    job_url: Annotated[str, Field(max_length=500)] | None = None
-    location: Annotated[str, Field(max_length=120)] | None = None
-    notes: Annotated[str, Field(max_length=2000)] | None = None
-    applied_on: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
 
-    @field_validator("job_url")
+    @field_validator("company", "role", mode="before")
     @classmethod
-    def _url(cls, v):
-        if v and not re.match(r"^https?://", v):
-            raise ValueError("Job link must start with http:// or https://")
+    def _strip(cls, v):
+        return _clean(v) if isinstance(v, str) else v
+
+    @model_validator(mode="after")
+    def _salary(self):
+        return self._check_salary()
+
+
+EventKind = Literal["note", "interview"]
+
+
+class EventCreate(BaseModel):
+    """What a person can log by hand. Status, created and task events are written by the API."""
+
+    kind: EventKind
+    title: Annotated[str, Field(min_length=1, max_length=200)]
+    body: Annotated[str, Field(max_length=4000)] | None = None
+    occurs_at: Annotated[str, Field(max_length=40)] | None = None
+    meta: dict | None = None
+
+    @field_validator("title", "body", mode="before")
+    @classmethod
+    def _strip(cls, v):
+        return _clean(v) if isinstance(v, str) else v
+
+    @field_validator("occurs_at")
+    @classmethod
+    def _iso(cls, v):
+        if v is None:
+            return v
+        try:
+            datetime.fromisoformat(v.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise ValueError("Use an ISO date and time, e.g. 2026-12-18T14:30:00Z") from exc
         return v
+
+    @field_validator("meta")
+    @classmethod
+    def _meta(cls, v):
+        if v is not None and len(str(v)) > 2000:
+            raise ValueError("Too much detail attached to this entry.")
+        return v
+
+
+class EventUpdate(BaseModel):
+    title: Annotated[str, Field(min_length=1, max_length=200)] | None = None
+    body: Annotated[str, Field(max_length=4000)] | None = None
+    occurs_at: Annotated[str, Field(max_length=40)] | None = None
+    meta: dict | None = None
+
+    _iso = field_validator("occurs_at")(EventCreate._iso.__func__)
+    _metav = field_validator("meta")(EventCreate._meta.__func__)
+
+
+class TaskCreate(BaseModel):
+    title: Annotated[str, Field(min_length=1, max_length=200)]
+    due_on: DateStr | None = None
+    application_id: Annotated[str, Field(max_length=40)] | None = None
+
+    @field_validator("title", mode="before")
+    @classmethod
+    def _strip(cls, v):
+        return _clean(v) if isinstance(v, str) else v
+
+
+class TaskUpdate(BaseModel):
+    title: Annotated[str, Field(min_length=1, max_length=200)] | None = None
+    due_on: DateStr | None = None
+    done: bool | None = None
+
+
+class ViewCreate(BaseModel):
+    name: Annotated[str, Field(min_length=1, max_length=60)]
+    query: Annotated[str, Field(max_length=1000)]
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def _strip(cls, v):
+        return _clean(v) if isinstance(v, str) else v
 
 
 class DeleteAccountRequest(BaseModel):

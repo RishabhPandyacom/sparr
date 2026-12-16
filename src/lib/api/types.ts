@@ -103,6 +103,8 @@ export type CareerPlan = {
   updated_at: string;
 };
 
+export type WorkMode = "onsite" | "hybrid" | "remote";
+
 export type Application = {
   id: string;
   company: string;
@@ -112,6 +114,53 @@ export type Application = {
   location: string | null;
   notes: string | null;
   applied_on: string | null;
+  job_description: string | null;
+  work_mode: WorkMode | null;
+  source: string | null;
+  salary_min: number | null;
+  salary_max: number | null;
+  currency: string | null;
+  deadline: string | null;
+  /** 0 none · 1 low · 2 medium · 3 high */
+  priority: number;
+  tags: string[];
+  resume_id: string | null;
+  cover_letter_id: string | null;
   created_at: string;
   updated_at: string;
 };
+
+export type JobEventKind = "created" | "status" | "note" | "interview" | "task" | "edit";
+
+export type JobEvent = {
+  id: string;
+  application_id: string;
+  kind: JobEventKind;
+  title: string;
+  body: string | null;
+  occurs_at: string;
+  meta: Record<string, unknown>;
+  created_at: string;
+};
+
+export type JobTask = {
+  id: string;
+  application_id: string | null;
+  title: string;
+  due_on: string | null;
+  done_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type JobRef = { id: string; company: string; role: string; status: AppStatus };
+
+export type JobDetail = { application: Application; events: JobEvent[]; tasks: JobTask[] };
+
+export type Agenda = {
+  interviews: (JobEvent & { job: JobRef | null })[];
+  tasks: (JobTask & { job: JobRef | null })[];
+  deadlines: { date: string; job: JobRef }[];
+};
+
+export type SavedView = { id: string; name: string; query: string; created_at: string };
