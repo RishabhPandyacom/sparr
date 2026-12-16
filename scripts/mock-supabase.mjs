@@ -41,7 +41,13 @@ const DEFAULTS = {
   interview_sessions: { status: "not_started", credits_consumed: 1 },
   interview_questions: { ai_generated: false },
   notifications: { type: "system", is_read: false, channel: "in_app" },
-  applications: { status: "wishlist" },
+  applications: {
+    status: "wishlist", job_description: null, work_mode: null, source: null, salary_min: null, salary_max: null,
+    currency: null, deadline: null, priority: 0, tags: [], resume_id: null, cover_letter_id: null,
+    job_url: null, location: null, notes: null, applied_on: null,
+  },
+  application_events: { body: null, meta: {} },
+  application_tasks: { application_id: null, due_on: null, done_at: null },
   user_subscriptions: { status: "active" },
 };
 
@@ -50,9 +56,10 @@ function insertRow(name, row) {
     id: randomUUID(),
     created_at: now(),
     updated_at: now(),
-    ...(DEFAULTS[name] ?? {}),
+    ...structuredClone(DEFAULTS[name] ?? {}),
     ...row,
   };
+  if (name === "application_events") full.occurs_at ??= full.created_at;
   table(name).push(full);
   return full;
 }

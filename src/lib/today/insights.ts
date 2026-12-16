@@ -3,14 +3,9 @@
  * nudge on that page can be explained (and is tested).
  */
 import type { Application, AppStatus } from "@/lib/api/types";
+import { STATUSES } from "@/lib/jobs/model";
 
-export const PIPELINE: { status: AppStatus; label: string; tone: string }[] = [
-  { status: "wishlist", label: "Wishlist", tone: "bg-line-2" },
-  { status: "applied", label: "Applied", tone: "bg-[#8f7cf8]" },
-  { status: "interviewing", label: "Interviewing", tone: "bg-brand" },
-  { status: "offer", label: "Offer", tone: "bg-[#1a7f4b]" },
-  { status: "rejected", label: "Rejected", tone: "bg-[#c9c3b8]" },
-];
+export const PIPELINE = STATUSES.map(({ status, label, dot }) => ({ status, label, tone: dot }));
 
 export function pipelineCounts(apps: Pick<Application, "status">[]) {
   const counts = Object.fromEntries(PIPELINE.map((p) => [p.status, 0])) as Record<AppStatus, number>;

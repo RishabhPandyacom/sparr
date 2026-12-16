@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
 import type { Application } from "@/lib/api/types";
+import { blankApplication } from "@/lib/jobs/model";
 import { followUps, greeting, pipelineCounts, relativeTime, setupSteps } from "./insights";
 
 const now = new Date("2026-12-16T12:00:00Z");
-const app = (over: Partial<Application>): Application => ({
-  id: "x", company: "Acme", role: "Analyst", status: "applied", job_url: null, location: null,
-  notes: null, applied_on: null, created_at: "2026-12-01T00:00:00Z", updated_at: "2026-12-01T00:00:00Z",
-  ...over,
-});
+const app = (over: Partial<Application>): Application =>
+  blankApplication({
+    id: "x", company: "Acme", role: "Analyst", status: "applied",
+    created_at: "2026-12-01T00:00:00Z", updated_at: "2026-12-01T00:00:00Z",
+    ...over,
+  });
 
 describe("today insights", () => {
   it("counts every pipeline status, ignoring unknown ones", () => {

@@ -131,3 +131,109 @@ def test_export_contains_only_the_users_rows(client_for):
 def test_account_deletion_requires_the_exact_confirmation(client_for):
     c = client_for(USER_A)
     assert c.request("DELETE", "/api/me", json={"confirm": "yes"}).status_code == 422
+
+
+# ------------------------------------------------------------ job workspace
+
+
+def _job(c, **extra):
+    return c.post("/api/applications", json={"company": "Atlassian", "role": "Data Analyst", **extra}).json()
+
+
+def test_creating_a_job_logs_it_and_applied_sets_the_date(client_for):
+    a = client_for(USER_A)
+    job = _job(a, status="applied")
+    assert job["applied_on"]  # filled in automatically
+    detail = a.get(f"/api/applications/{job['id']}").json()
+    assert [e["kind"] for e in detail["events"]] == ["created"]
+    assert detail["events"][0]["title"] == "Added to Applied"
+
+
+def test_status_change_and_edits_are_logged(client_for):
+    a = client_for(USER_A)
+    job = _job(a)
+    a.patch(f"/api/applications/{job['id']}", json={"status": "interviewing", "deadline": "2027-01-10"})
+    kinds = sorted(e["kind"] for e in a.get(f"/api/applications/{job['id']}").json()["events"])
+    assert kinds == ["created", "edit", "status"]
+    status = next(e for e in a.get(f"/api/applications/{job['id']}").json()["events"] if e["kind"] == "status")
+    assert status["title"] == "Moved from Wishlist to Interviewing"
+    # Re-sending the same value logs nothing new.
+    a.patch(f"/api/applications/{job['id']}", json={"status": "interviewing"})
+    assert len(a.get(f"/api/applications/{job['id']}").json()["events"]) == 3
+
+
+def test_salary_range_is_checked_against_the_stored_value(client_for):
+    a = client_for(USER_A)
+    job = _job(a, salary_min=80000, salary_max=95000, currency="AUD")
+    assert a.patch(f"/api/applications/{job['id']}", json={"salary_min": 99000}).status_code == 422
+    assert a.patch(f"/api/applications/{job['id']}", json={"salary_min": 85000}).status_code == 200
+
+
+def test_tags_are_normalised_and_validated(client_for):
+    a = client_for(USER_A)
+    assert _job(a, tags=["SQL", "sql", "Grad program"])["tags"] == ["sql", "grad program"]
+    bad = a.post("/api/applications", json={"company": "X", "role": "Y", "tags": ["<script>"]})
+    assert bad.status_code == 422
+
+
+def test_rounds_and_notes_can_be_edited_but_history_cannot(client_for):
+    a = client_for(USER_A)
+    job = _job(a)
+    rnd = a.post(
+        f"/api/applications/{job['id']}/events",
+        json={"kind": "interview", "title": "Phone screen", "occurs_at": "2027-01-05T10:00:00Z", "meta": {"format": "phone"}},
+    ).json()
+    assert a.patch(f"/api/applications/{job['id']}/events/{rnd['id']}", json={"title": "Recruiter call"}).status_code == 200
+    created = next(e for e in a.get(f"/api/applications/{job['id']}").json()["events"] if e["kind"] == "created")
+    assert a.delete(f"/api/applications/{job['id']}/events/{created['id']}").status_code == 400
+    assert a.post(f"/api/applications/{job['id']}/events", json={"kind": "status", "title": "x"}).status_code == 422
+    assert a.post(f"/api/applications/{job['id']}/events", json={"kind": "note", "title": "x", "occurs_at": "soon"}).status_code == 422
+    assert a.delete(f"/api/applications/{job['id']}/events/{rnd['id']}").status_code == 204
+
+
+def test_users_cannot_touch_each_others_jobs_events_or_tasks(client_for):
+    a = client_for(USER_A)
+    job = _job(a)
+    task = a.post("/api/tasks", json={"title": "Email recruiter", "application_id": job["id"]}).json()
+    b = client_for(USER_B)
+    assert b.get(f"/api/applications/{job['id']}").status_code == 404
+    # A foreign key alone would let B attach rows to A's job; the API refuses.
+    assert b.post(f"/api/applications/{job['id']}/events", json={"kind": "note", "title": "hi"}).status_code == 404
+    assert b.post("/api/tasks", json={"title": "x", "application_id": job["id"]}).status_code == 404
+    assert b.patch(f"/api/tasks/{task['id']}", json={"done": True}).status_code == 404
+    assert b.get("/api/agenda").json() == {"interviews": [], "tasks": [], "deadlines": []}
+
+
+def test_completing_a_job_task_logs_it_once_and_agenda_hides_it(client_for):
+    a = client_for(USER_A)
+    job = _job(a, deadline="2027-02-01")
+    task = a.post("/api/tasks", json={"title": "Tailor résumé", "application_id": job["id"], "due_on": "2027-01-03"}).json()
+    a.post("/api/tasks", json={"title": "Update LinkedIn"})  # a task with no job
+    agenda = a.get("/api/agenda").json()
+    assert {t["title"] for t in agenda["tasks"]} == {"Tailor résumé", "Update LinkedIn"}
+    assert agenda["tasks"][0]["job"]["company"] == "Atlassian"
+    assert agenda["deadlines"][0]["date"] == "2027-02-01"
+    a.patch(f"/api/tasks/{task['id']}", json={"done": True})
+    a.patch(f"/api/tasks/{task['id']}", json={"done": True})
+    events = a.get(f"/api/applications/{job['id']}").json()["events"]
+    assert [e["title"] for e in events if e["kind"] == "task"] == ["Done: Tailor résumé"]
+    assert [t["title"] for t in a.get("/api/agenda").json()["tasks"]] == ["Update LinkedIn"]
+    undone = a.patch(f"/api/tasks/{task['id']}", json={"done": False}).json()
+    assert undone["done_at"] is None
+
+
+def test_saved_views(client_for):
+    a = client_for(USER_A)
+    v = a.post("/api/views", json={"name": "Remote, applied", "query": "?status=applied&mode=remote"}).json()
+    assert v["query"] == "status=applied&mode=remote"
+    assert [x["name"] for x in a.get("/api/views").json()] == ["Remote, applied"]
+    assert client_for(USER_B).delete(f"/api/views/{v['id']}").status_code == 404
+    assert client_for(USER_A).delete(f"/api/views/{v['id']}").status_code == 204
+
+
+def test_export_includes_the_job_workspace(client_for):
+    a = client_for(USER_A)
+    job = _job(a)
+    a.post("/api/tasks", json={"title": "Follow up", "application_id": job["id"]})
+    data = a.get("/api/me/export").json()
+    assert len(data["application_events"]) == 1 and len(data["application_tasks"]) == 1
