@@ -22,7 +22,7 @@ Rules for every phase:
 |---|---|---|
 | **1. Brand & marketing site** | New design system (tokens, type, motion), landing page with smooth scroll storytelling, pricing, auth screens, legal pages, SEO infrastructure (metadata, sitemap, robots, OG image, JSON-LD) | **done** |
 | **2. App shell & restyle** | New sidebar/topbar, `⌘K` command palette, every existing dashboard screen moved to the new system, a real "Today" home, drag-and-drop pipeline board, studio fit-to-width and focus mode, self-hosted Monaco. Dark mode deferred (below) | **done** |
-| **3. Job workspace** | Jobs as records: table, board, calendar and timeline views, saved filters, custom fields, per-job page with notes/documents/rounds/offer, paste-a-job-description capture, tasks and reminders, activity log | planned |
+| **3. Job workspace** | Jobs as records (work mode, pay, deadline, priority, tags, source, linked résumé and cover letter); board, table and calendar views over one URL-driven filter; saved views; paste-a-posting capture; per-job page with keyword fit, interview rounds, tasks, notes and an automatic activity log; Today agenda and tasks; jobs in `⌘K`. Reminders by email move to phase 7 | **done** |
 | **4. Tailor engine & free tools** | Résumé against job description fit and one-click tailored versions, ATS checker, public no-signup tools (ATS checker, salary calculator, cover letter) as SEO entry points | planned |
 | **5. Interview lab** | STAR story bank, role question banks, voice practice in the browser (filler words, pace, replay), deeper rubrics, in-browser coding test runner | planned |
 | **6. Network, offers, insight** | Contacts and referral CRM with follow-up cadence, offer comparison, funnel analytics, auto-written weekly review | planned |
@@ -51,7 +51,29 @@ Rules for every phase:
 - **Today is rule-based too.** Setup checklist, follow-up nudges (Applied for 7+
   days) and pipeline counts live in `src/lib/today/insights.ts` and are tested.
 
+- **Tags, not custom fields (phase 3).** Arbitrary user-defined fields were cut:
+  they need a schema editor, typed storage and per-field filters, and most of
+  what students want from them ("grad program", "visa sponsor", "referral") is
+  a label. Tags cover that, filter and save in views, and stay cheap. Revisit
+  only if users ask for typed values (numbers, dates) on their own fields.
+- **Job data goes through the Python API**, like career plans. The API writes
+  the history (created, stage moves, edits, completed tasks) so it cannot be
+  forged from the browser, and checks job ownership before attaching rounds or
+  tasks, because Postgres foreign-key checks bypass row-level security.
+- **Fit is measured against the linked résumé**, else the primary, else the
+  newest. The job's own company name and location are removed from the posting
+  first so they never count as skills.
+- **Dates:** calendar days (deadlines, due dates) are formatted in UTC so they
+  never shift; instants (interview rounds) render only after hydration, in the
+  viewer's zone.
+
 ## Known gaps (not hidden, not yet fixed)
+
+- Migration `0006_job_workspace.sql` is verified by the API tests and the mock
+  harness, not yet by `npm run db:reset` against real Postgres (no Docker in
+  the build environment). Run it before deploying.
+- No reminders leave the app yet: due tasks and rounds show on Today and the
+  calendar only. Email delivery is phase 7.
 
 - Only the mock-interview allowance is enforced; template and cover-letter plan
   limits are advertised but not checked in-app.
