@@ -31,3 +31,12 @@ describe("monthGrid", () => {
     expect(m[41]).toBe("2027-01-10");
   });
 });
+
+describe("relativeDays", () => {
+  it("never falls back to a date", async () => {
+    const { relativeDays } = await import("./dates");
+    expect(relativeDays("2027-01-30", "2027-01-01")).toBe("in 29 days");
+    expect(relativeDays("2027-01-02", "2027-01-01")).toBe("tomorrow");
+    expect(relativeDays("2026-12-20", "2027-01-01")).toBe("12 days ago");
+  });
+});

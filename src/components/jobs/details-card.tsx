@@ -12,7 +12,7 @@ export type Patch = (values: Partial<Application>) => Promise<boolean>;
 /** Notion-style property list. Every field saves on blur, Enter, or change. */
 export function DetailsCard({ app, onPatch }: { app: Application; onPatch: Patch }) {
   return (
-    <Panel title="Details">
+    <Panel title="Details" id="details">
       <dl className="-mx-2 grid grid-cols-[104px_1fr] items-center gap-x-2 gap-y-0.5 text-sm">
         <Prop label="Company" htmlFor="f-company">
           <TextProp id="f-company" value={app.company} required onCommit={(v) => onPatch({ company: v! })} />
@@ -49,6 +49,14 @@ export function DetailsCard({ app, onPatch }: { app: Application; onPatch: Patch
         </Prop>
         <Prop label="Salary" htmlFor="f-salary-min">
           <SalaryProp app={app} onPatch={onPatch} />
+        </Prop>
+        <Prop label="Currency" htmlFor="f-currency">
+          <SelectProp
+            id="f-currency"
+            value={app.currency ?? "AUD"}
+            options={CURRENCIES.map((c) => ({ value: c, label: c }))}
+            onCommit={(v) => onPatch({ currency: v })}
+          />
         </Prop>
         <Prop label="Applied" htmlFor="f-applied">
           <DateProp id="f-applied" value={app.applied_on} onCommit={(v) => onPatch({ applied_on: v })} />
@@ -238,16 +246,6 @@ function SalaryProp({ app, onPatch }: { app: Application; onPatch: Patch }) {
           onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
           className={cn(ghostInputCls, "min-w-0 tabular-nums")}
         />
-        <select
-          aria-label="Currency"
-          value={app.currency ?? "AUD"}
-          onChange={(e) => onPatch({ currency: e.target.value })}
-          className={cn(ghostInputCls, "w-[72px] shrink-0 cursor-pointer px-1")}
-        >
-          {CURRENCIES.map((c) => (
-            <option key={c}>{c}</option>
-          ))}
-        </select>
       </div>
       {error && (
         <p role="alert" className="px-2 pt-0.5 text-xs text-[#b4233c]">

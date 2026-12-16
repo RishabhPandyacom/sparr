@@ -2,7 +2,7 @@
  * Rule-based logic behind the "Today" home. Pure and deterministic so every
  * nudge on that page can be explained (and is tested).
  */
-import type { Application, AppStatus } from "@/lib/api/types";
+import type { Agenda, Application, AppStatus, JobRef } from "@/lib/api/types";
 import { STATUSES } from "@/lib/jobs/model";
 
 export const PIPELINE = STATUSES.map(({ status, label, dot }) => ({ status, label, tone: dot }));
@@ -71,4 +71,30 @@ export function greeting(hour: number) {
   if (hour < 12) return "Good morning";
   if (hour < 18) return "Good afternoon";
   return "Good evening";
+}
+
+export type UpcomingItem =
+  | { kind: "interview"; at: string; title: string; job: JobRef | null; href: string }
+  | { kind: "deadline"; day: string; title: string; job: JobRef; href: string };
+
+/**
+ * Interview rounds still ahead and closing dates from today on, within
+ * `horizonDays`, soonest first. `today` is the viewer's calendar date.
+ */
+export function upcoming(agenda: Agenda, now: Date, today: string, horizonDays = 14): UpcomingItem[] {
+  const end = now.getTime() + horizonDays * DAY;
+  const [y, m, d] = today.split("-").map(Number);
+  const lastDay = new Date(Date.UTC(y, m - 1, d + horizonDays)).toISOString().slice(0, 10);
+  const rounds: UpcomingItem[] = agenda.interviews
+    .filter((e) => {
+      const t = Date.parse(e.occurs_at);
+      return t >= now.getTime() && t <= end;
+    })
+    .map((e) => ({ kind: "interview", at: e.occurs_at, title: e.title, job: e.job, href: `/dashboard/applications/${e.application_id}#rounds` }));
+  const closing: UpcomingItem[] = agenda.deadlines
+    .filter((x) => x.date >= today && x.date <= lastDay)
+    .map((x) => ({ kind: "deadline", day: x.date, title: "Applications close", job: x.job, href: `/dashboard/applications/${x.job.id}` }));
+  // A calendar day sorts as the start of that day in UTC: near enough to order against instants.
+  const key = (i: UpcomingItem) => (i.kind === "interview" ? i.at : `${i.day}T00:00:00.000Z`);
+  return [...rounds, ...closing].sort((a, b) => key(a).localeCompare(key(b)));
 }

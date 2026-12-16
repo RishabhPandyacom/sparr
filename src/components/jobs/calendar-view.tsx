@@ -5,7 +5,7 @@ import Link from "next/link";
 import { CalendarClock, CheckSquare, ChevronLeft, ChevronRight, Flag } from "lucide-react";
 import { api } from "@/lib/api/client";
 import type { Agenda, Application } from "@/lib/api/types";
-import { formatDay, localYmd, monthGrid, todayYmd, useHydrated } from "@/lib/jobs/dates";
+import { formatDay, formatTime, localYmd, monthGrid, todayYmd, useHydrated } from "@/lib/jobs/dates";
 import { cn } from "@/lib/utils";
 
 type Item = {
@@ -23,6 +23,7 @@ const TONE: Record<Item["kind"], string> = {
   deadline: "bg-[#fde3e7] text-[#9f1d33]",
   task: "bg-paper-2 text-fg-2",
 };
+const SWATCH: Record<Item["kind"], string> = { interview: "bg-brand", deadline: "bg-[#d92d4b]", task: "bg-fg-3" };
 const ICON = { interview: CalendarClock, deadline: Flag, task: CheckSquare };
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -56,7 +57,7 @@ export function CalendarView({ apps, filtered }: { apps: Application[]; filtered
         kind: "interview",
         label: e.title,
         sub: e.job?.company,
-        time: new Date(e.occurs_at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }),
+        time: formatTime(e.occurs_at),
         href: `/dashboard/applications/${e.application_id}#rounds`,
       });
     }
@@ -111,7 +112,7 @@ export function CalendarView({ apps, filtered }: { apps: Application[]; filtered
         <div className="flex w-full flex-wrap gap-3 text-xs text-fg-3 sm:w-auto sm:order-first sm:mr-4">
           {(["interview", "deadline", "task"] as const).map((k) => (
             <span key={k} className="inline-flex items-center gap-1.5">
-              <span className={cn("size-2.5 rounded-sm", TONE[k].split(" ")[0])} aria-hidden />
+              <span className={cn("size-2 rounded-full", SWATCH[k])} aria-hidden />
               {k === "interview" ? "Rounds" : k === "deadline" ? "Closing dates" : "Tasks"}
             </span>
           ))}
@@ -146,7 +147,7 @@ export function CalendarView({ apps, filtered }: { apps: Application[]; filtered
                 <div
                   className={cn(
                     "mb-1 grid size-6 place-items-center rounded-full text-xs tabular-nums",
-                    d === today ? "bg-fg font-semibold text-white" : out ? "text-fg-3/70" : "text-fg-2",
+                    d === today ? "bg-fg font-semibold text-white" : out ? "text-fg-3" : "text-fg",
                   )}
                 >
                   {Number(d.slice(8))}
@@ -159,7 +160,7 @@ export function CalendarView({ apps, filtered }: { apps: Application[]; filtered
                         title={[it.time, it.label, it.sub].filter(Boolean).join(" · ")}
                         className={cn("block truncate rounded-md px-1.5 py-0.5 text-[11px] leading-tight font-medium hover:brightness-95", TONE[it.kind])}
                       >
-                        {it.time && <span className="mr-1 font-normal opacity-80">{it.time}</span>}
+                        {it.time && <span className="mr-1 font-normal">{it.time}</span>}
                         {it.kind === "interview" && it.sub ? it.sub : it.label}
                       </Link>
                     </li>

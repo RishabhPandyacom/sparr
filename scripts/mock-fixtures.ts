@@ -9,6 +9,52 @@
 import { generateDocument } from "../src/lib/resume/generate";
 
 const days = (n: number) => new Date(Date.now() - n * 864e5).toISOString();
+/** Calendar day `n` days ago (negative = ahead), local to the machine running the harness. */
+const ymd = (n: number) => {
+  const d = new Date(Date.now() - n * 864e5);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+const hoursAhead = (h: number) => new Date(Date.now() + h * 36e5).toISOString();
+
+const NORTHWIND_JD = `Data Analyst
+Northwind Labs
+
+Remote (Australia) · $85,000 – $95,000 + super
+
+Northwind Labs builds forecasting tools for independent retailers. We're looking for a Data Analyst to own our customer reporting.
+
+What you'll do
+- Write SQL against our Postgres warehouse and build dashboards in Tableau
+- Run A/B tests with the product team and explain the results
+- Automate recurring reporting in Python
+
+What we're looking for
+- Strong SQL and Excel
+- Some Python (pandas) or R
+- Experience with statistics and experiment design
+- Clear written communication with non-technical stakeholders
+- Nice to have: dbt, Looker, stakeholder management
+
+Applications close in early ${new Date(Date.now() + 3 * 864e5).toLocaleDateString("en-AU", { month: "long" })}.`;
+
+const MERIDIAN_JD = `Risk Analyst, Credit Portfolio
+Meridian Bank · Sydney (hybrid)
+
+You'll join the credit risk team to build portfolio reporting and monitor early-warning indicators.
+
+Responsibilities
+- Build and maintain credit risk reporting in SQL and Python
+- Partner with credit officers to explain movements in portfolio risk
+- Develop data quality checks and document data lineage
+- Support regulatory reporting (APRA) with accurate, timely data
+
+About you
+- Degree in commerce, statistics, economics or a quantitative field
+- Strong SQL; Python or SAS
+- Understanding of credit risk concepts (PD, LGD, EAD) is a plus
+- Power BI or Tableau
+- Attention to detail and confidence presenting to stakeholders`;
+
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 
 const resume = generateDocument({
@@ -69,15 +115,33 @@ const fixtures = {
     { user_id: "$USER", type: "system", title: "Welcome to Sparr", body: "Start with a career plan to get a readiness score.", is_read: true, created_at: days(14) },
   ],
   applications: [
-    { user_id: "$USER", company: "Northwind Labs", role: "Data Analyst", status: "wishlist", location: "Remote · Sydney", job_url: "https://example.com/jobs/1", updated_at: days(1) },
-    { user_id: "$USER", company: "Alder & Finch", role: "Junior Product Designer", status: "wishlist", location: "Melbourne", updated_at: days(4) },
-    { user_id: "$USER", company: "Brightside Health", role: "Business Analyst", status: "applied", location: "Sydney", applied_on: days(6).slice(0, 10), updated_at: days(6) },
-    { user_id: "$USER", company: "Kite Analytics", role: "Graduate Data Analyst", status: "applied", location: "Hybrid · Perth", applied_on: days(9).slice(0, 10), updated_at: days(9) },
-    { user_id: "$USER", company: "Meridian Bank", role: "Risk Analyst", status: "interviewing", location: "Sydney", notes: "Round 2 on Thursday with the credit team.", applied_on: days(15).slice(0, 10), updated_at: days(0) },
-    { user_id: "$USER", company: "Fernhill Energy", role: "Analyst, Pricing", status: "interviewing", location: "Adelaide", applied_on: days(18).slice(0, 10), updated_at: days(2) },
-    { user_id: "$USER", company: "Tidewater Co.", role: "Data Analyst", status: "offer", location: "Remote", applied_on: days(25).slice(0, 10), updated_at: days(1) },
-    { user_id: "$USER", company: "Orbital Foods", role: "Operations Analyst", status: "rejected", location: "Brisbane", applied_on: days(30).slice(0, 10), updated_at: days(10) },
+    { id: id(40), user_id: "$USER", company: "Northwind Labs", role: "Data Analyst", status: "wishlist", location: "Sydney", work_mode: "remote", job_url: "https://example.com/jobs/1", source: "LinkedIn", salary_min: 85000, salary_max: 95000, currency: "AUD", deadline: ymd(-3), priority: 3, tags: ["grad", "sql"], job_description: NORTHWIND_JD, created_at: days(1), updated_at: days(1) },
+    { id: id(41), user_id: "$USER", company: "Alder & Finch", role: "Junior Product Designer", status: "wishlist", location: "Melbourne", work_mode: "hybrid", source: "Company site", deadline: ymd(-12), priority: 1, tags: ["design"], created_at: days(4), updated_at: days(4) },
+    { id: id(42), user_id: "$USER", company: "Brightside Health", role: "Business Analyst", status: "applied", location: "Sydney", work_mode: "onsite", source: "Seek", salary_min: 80000, salary_max: 90000, currency: "AUD", applied_on: ymd(6), priority: 2, tags: ["health"], resume_id: id(1), created_at: days(8), updated_at: days(6) },
+    { id: id(43), user_id: "$USER", company: "Kite Analytics", role: "Graduate Data Analyst", status: "applied", location: "Perth", work_mode: "hybrid", source: "Careers fair", applied_on: ymd(9), priority: 2, tags: ["grad"], created_at: days(10), updated_at: days(9) },
+    { id: id(44), user_id: "$USER", company: "Meridian Bank", role: "Risk Analyst", status: "interviewing", location: "Sydney", work_mode: "hybrid", source: "Referral", salary_min: 90000, salary_max: 105000, currency: "AUD", applied_on: ymd(15), priority: 3, tags: ["finance", "sql"], resume_id: id(1), cover_letter_id: id(10), job_url: "https://example.com/jobs/meridian", job_description: MERIDIAN_JD, created_at: days(17), updated_at: days(0) },
+    { id: id(45), user_id: "$USER", company: "Fernhill Energy", role: "Analyst, Pricing", status: "interviewing", location: "Adelaide", work_mode: "onsite", source: "LinkedIn", applied_on: ymd(18), priority: 2, tags: ["energy"], created_at: days(20), updated_at: days(2) },
+    { id: id(46), user_id: "$USER", company: "Tidewater Co.", role: "Data Analyst", status: "offer", location: "Brisbane", work_mode: "remote", source: "Recruiter", salary_min: 92000, salary_max: 92000, currency: "AUD", applied_on: ymd(25), priority: 3, tags: ["sql"], created_at: days(27), updated_at: days(1) },
+    { id: id(47), user_id: "$USER", company: "Orbital Foods", role: "Operations Analyst", status: "rejected", location: "Brisbane", work_mode: "onsite", source: "Seek", applied_on: ymd(30), tags: [], created_at: days(32), updated_at: days(10) },
   ],
+  application_events: [
+    { user_id: "$USER", application_id: id(44), kind: "created", title: "Added to Wishlist", created_at: days(17), occurs_at: days(17) },
+    { user_id: "$USER", application_id: id(44), kind: "status", title: "Moved from Wishlist to Applied", created_at: days(15), occurs_at: days(15) },
+    { user_id: "$USER", application_id: id(44), kind: "note", title: "Referral from Priya", body: "Referral from Priya (ex-Kite). She says the team cares most about SQL and explaining numbers to non-analysts.", created_at: days(15), occurs_at: days(15) },
+    { user_id: "$USER", application_id: id(44), kind: "interview", title: "Phone screen", body: "Recruiter call. Asked about visa status, notice period and salary expectations.", meta: { format: "phone", with: "Sam, talent team" }, created_at: days(9), occurs_at: days(8) },
+    { user_id: "$USER", application_id: id(44), kind: "status", title: "Moved from Applied to Interviewing", created_at: days(8), occurs_at: days(8) },
+    { user_id: "$USER", application_id: id(44), kind: "interview", title: "Technical interview", meta: { format: "video", with: "Credit risk team" }, created_at: days(2), occurs_at: hoursAhead(50) },
+    { user_id: "$USER", application_id: id(45), kind: "interview", title: "Case study presentation", meta: { format: "onsite" }, created_at: days(2), occurs_at: hoursAhead(24 * 6 + 3) },
+    { user_id: "$USER", application_id: id(46), kind: "interview", title: "Final round", body: "Went well. Offer came two days later.", meta: { format: "video" }, created_at: days(6), occurs_at: days(5) },
+  ],
+  application_tasks: [
+    { user_id: "$USER", application_id: id(44), title: "Revise window functions before the technical", due_on: ymd(-1), created_at: days(2) },
+    { user_id: "$USER", application_id: id(44), title: "Send thank-you note to Sam", done_at: days(7), created_at: days(8) },
+    { user_id: "$USER", application_id: id(43), title: "Follow up with the graduate recruiter", due_on: ymd(1), created_at: days(3) },
+    { user_id: "$USER", application_id: id(46), title: "Compare the offer against the salary range", due_on: ymd(0), created_at: days(1) },
+    { user_id: "$USER", application_id: null, title: "Ask Priya for a LinkedIn recommendation", created_at: days(1) },
+  ],
+  application_views: [{ user_id: "$USER", name: "High priority", query: "view=table&priority=3", created_at: days(3) }],
 };
 
 process.stdout.write(JSON.stringify(fixtures));

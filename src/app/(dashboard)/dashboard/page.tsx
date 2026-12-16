@@ -12,7 +12,7 @@ import {
 import { requireUser } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
 import { apiServer } from "@/lib/api/server";
-import type { Application, CareerPlan } from "@/lib/api/types";
+import type { Agenda, Application, CareerPlan } from "@/lib/api/types";
 import {
   PIPELINE,
   followUps,
@@ -23,6 +23,7 @@ import {
 import { ScoreRing } from "@/components/plan/readiness-panel";
 import { NewPlanButton } from "@/components/plan/new-plan-button";
 import { Greeting, TodayDate } from "@/components/today/greeting";
+import { UpNext } from "@/components/today/up-next";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Today" };
@@ -41,6 +42,7 @@ export default async function TodayPage() {
     { data: interviews },
     plan,
     apps,
+    agenda,
   ] = await Promise.all([
     supabase.from("profiles").select("full_name").eq("id", user.id).single(),
     supabase
@@ -70,6 +72,7 @@ export default async function TodayPage() {
       .limit(5),
     apiServer<CareerPlan | null>("/api/career-plans/latest"),
     apiServer<Application[]>("/api/applications"),
+    apiServer<Agenda>("/api/agenda"),
   ]);
 
   const now = new Date();
@@ -141,6 +144,8 @@ export default async function TodayPage() {
       </header>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        {agenda && (appList.length > 0 || agenda.tasks.length > 0) && <UpNext agenda={agenda} className="lg:col-span-3" />}
+
         {/* Career plan */}
         <section aria-labelledby="plan-h" className={cn(card, "p-6 lg:col-span-2")}>
           <SectionTitle id="plan-h" icon={Target} title="Career plan" href={plan ? `/dashboard/career-plan/${plan.id}/summary` : "/dashboard/career-plan"} link={plan?.plan ? "Open plan" : undefined} />
@@ -237,7 +242,7 @@ export default async function TodayPage() {
 
         {/* Pipeline */}
         <section aria-labelledby="pipe-h" className={cn(card, "p-6 lg:col-span-2")}>
-          <SectionTitle id="pipe-h" icon={ArrowUpRight} title="Pipeline" href="/dashboard/applications" link="Open board" />
+          <SectionTitle id="pipe-h" icon={ArrowUpRight} title="Pipeline" href="/dashboard/applications" link="All jobs" />
           {appList.length === 0 ? (
             <EmptyLine href="/dashboard/applications?new=1" cta="Log your first application">
               Track every role from wishlist to offer, and Sparr will tell you when one has gone quiet.
@@ -268,7 +273,8 @@ export default async function TodayPage() {
                 ) : (
                   <ul className="mt-2 space-y-1">
                     {nudges.map(({ app, days }) => (
-                      <li key={app.id} className="flex items-center gap-3 rounded-lg px-2 py-2 text-sm hover:bg-paper">
+                      <li key={app.id}>
+                        <Link href={`/dashboard/applications/${app.id}`} className="flex items-center gap-3 rounded-lg px-2 py-2 text-sm hover:bg-paper">
                         <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-paper-2 text-xs font-semibold text-fg-2">
                           {app.company.slice(0, 1).toUpperCase()}
                         </span>
@@ -277,6 +283,7 @@ export default async function TodayPage() {
                           <span className="text-fg-3"> · {app.role}</span>
                         </span>
                         <span className="shrink-0 text-xs text-fg-3">applied {days} days ago</span>
+                        </Link>
                       </li>
                     ))}
                   </ul>

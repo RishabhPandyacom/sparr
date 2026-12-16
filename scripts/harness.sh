@@ -8,6 +8,8 @@ LOG=${HARNESS_LOG:-/tmp/sparr-harness}
 mkdir -p "$LOG"
 if [ "${1:-}" = "stop" ]; then
   for f in "$LOG"/*.pid; do [ -f "$f" ] && kill "$(cat "$f")" 2>/dev/null || true; rm -f "$f"; done
+  # next-server detaches from npx and outlives it: free the harness ports directly.
+  for port in 3100 8000 54321; do fuser -k -TERM "$port/tcp" >/dev/null 2>&1 || true; done
   exit 0
 fi
 npx tsx scripts/mock-fixtures.ts > "$LOG/fixtures.json"

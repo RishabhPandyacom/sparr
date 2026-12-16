@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Bell } from "lucide-react";
 import { requireUser } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
+import { apiServer } from "@/lib/api/server";
+import type { Application } from "@/lib/api/types";
 import { Logo } from "@/components/mk/logo";
 import { SidebarNav, type Usage } from "@/components/layout/sidebar-nav";
 import { MobileNav } from "@/components/layout/mobile-nav";
@@ -28,6 +30,7 @@ export default async function DashboardLayout({
     { data: sub },
     { data: resumes },
     { data: letters },
+    jobs,
   ] = await Promise.all([
     supabase.from("profiles").select("full_name").eq("id", user.id).single(),
     supabase
@@ -61,6 +64,7 @@ export default async function DashboardLayout({
       .eq("user_id", user.id)
       .order("updated_at", { ascending: false })
       .limit(4),
+    apiServer<Application[]>("/api/applications"),
   ]);
 
   const plan = sub?.subscription_plans as { slug?: string; name?: string } | null | undefined;
@@ -75,6 +79,10 @@ export default async function DashboardLayout({
   const recent: RecentDoc[] = [
     ...(resumes ?? []).map((r) => ({ id: r.id, title: r.title, kind: "resume" as const })),
     ...(letters ?? []).map((l) => ({ id: l.id, title: l.title, kind: "letter" as const })),
+    ...[...(jobs ?? [])]
+      .sort((a, b) => b.updated_at.localeCompare(a.updated_at))
+      .slice(0, 40)
+      .map((j) => ({ id: j.id, title: `${j.role} · ${j.company}`, kind: "job" as const, keywords: `${j.company} ${j.role} ${j.status} ${(j.tags ?? []).join(" ")}` })),
   ];
   const unreadCount = unread ?? 0;
 

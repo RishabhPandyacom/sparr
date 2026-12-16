@@ -41,6 +41,11 @@ const routes = [
   "/dashboard/career-plan",
   ...(planId ? [`/dashboard/career-plan/${planId}/summary`, `/dashboard/career-plan/${planId}/resume`, `/dashboard/career-plan/${planId}/salary`] : []),
   "/dashboard/applications",
+  "/dashboard/applications?view=table",
+  "/dashboard/applications?view=calendar",
+  `/dashboard/applications/${id(44)}`,
+  `/dashboard/applications/${id(40)}`,
+  `/dashboard/applications/${id(47)}`,
   "/dashboard/resumes",
   "/dashboard/resumes/new",
   "/dashboard/resumes/generate",
@@ -48,6 +53,7 @@ const routes = [
   `/dashboard/resumes/${id(1)}/edit`,
   "/dashboard/cover-letters",
   "/dashboard/cover-letters/new",
+  `/dashboard/cover-letters/new?job=${id(44)}`,
   `/dashboard/cover-letters/${id(10)}/edit`,
   "/dashboard/interviews",
   "/dashboard/interviews/new",
@@ -65,7 +71,7 @@ for (const r of routes) {
   errors.length = 0;
   const res = await page.goto(BASE + r, { waitUntil: "networkidle" }).catch((e) => ({ status: () => `ERR ${e.message}` }));
   await page.waitForTimeout(700);
-  const name = r.replace(/^\/dashboard\/?/, "").replace(/[\/]/g, "_").replace(/0{8}-0{4}-4000-8000-0+/g, "id") || "home";
+  const name = r.replace(/^\/dashboard\/?/, "").replace(/[\/?=&]/g, "_").replace(/0{8}-0{4}-4000-8000-0+/g, "id") || "home";
   await page.screenshot({ path: `${out}/${name}.png`, fullPage: true });
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   console.log(`${String(res?.status?.()).padEnd(4)} ${r}${overflow ? "  [h-overflow]" : ""}${errors.length ? "\n      " + [...new Set(errors)].join("\n      ") : ""}`);

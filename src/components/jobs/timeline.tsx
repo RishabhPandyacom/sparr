@@ -25,15 +25,13 @@ const FILTERS = [
 ] as const;
 
 function relative(iso: string, now: number) {
+  // `now` is floored to the minute, so something saved seconds ago can look slightly in the future.
   const s = Math.round((now - Date.parse(iso)) / 1000);
-  if (s < 0) {
-    return new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" });
-  }
-  if (s < 60) return "just now";
+  if (s < 60) return s > -90 ? "just now" : new Date(iso).toLocaleDateString("en-AU", { day: "numeric", month: "short" });
   if (s < 3600) return `${Math.floor(s / 60)}m ago`;
   if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
   if (s < 86400 * 7) return `${Math.floor(s / 86400)}d ago`;
-  return new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  return new Date(iso).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
 }
 
 /** Notes you write plus everything the app recorded about this job, newest first. */
@@ -142,7 +140,7 @@ export function Timeline({
           }}
           rows={note ? 3 : 1}
           maxLength={4000}
-          placeholder="Add a note: who you spoke to, what they said, what to do next"
+          placeholder="Add a note: who you spoke to, what's next"
           className="w-full resize-none rounded-xl border border-line-2 bg-white px-3 py-2 text-sm leading-relaxed outline-none placeholder:text-fg-3 focus-visible:border-brand focus-visible:ring-4 focus-visible:ring-brand/15"
         />
         {note.trim() && (

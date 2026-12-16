@@ -11,11 +11,11 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { CornerDownLeft, FileText, Mail, Search } from "lucide-react";
+import { Briefcase, CornerDownLeft, FileText, Mail, Search } from "lucide-react";
 import { accountItems, createActions, navGroups, type NavItem } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
-export type RecentDoc = { id: string; title: string; kind: "resume" | "letter" };
+export type RecentDoc = { id: string; title: string; kind: "resume" | "letter" | "job"; keywords?: string };
 
 type Command = NavItem & { group: string };
 
@@ -83,18 +83,30 @@ function Palette({ recent, onDone }: { recent: RecentDoc[]; onDone: () => void }
   const listRef = useRef<HTMLDivElement>(null);
 
   const all = useMemo<Command[]>(() => {
-    const docs: Command[] = recent.map((d) => ({
-      title: d.title || "Untitled",
-      href: d.kind === "resume" ? `/dashboard/resumes/${d.id}/edit` : `/dashboard/cover-letters/${d.id}/edit`,
-      icon: d.kind === "resume" ? FileText : Mail,
-      keywords: d.kind === "resume" ? "resume cv document" : "cover letter",
-      group: "Recent documents",
-    }));
+    const docs: Command[] = recent
+      .filter((d) => d.kind !== "job")
+      .map((d) => ({
+        title: d.title || "Untitled",
+        href: d.kind === "resume" ? `/dashboard/resumes/${d.id}/edit` : `/dashboard/cover-letters/${d.id}/edit`,
+        icon: d.kind === "resume" ? FileText : Mail,
+        keywords: d.kind === "resume" ? "resume cv document" : "cover letter",
+        group: "Recent documents",
+      }));
+    const jobs: Command[] = recent
+      .filter((d) => d.kind === "job")
+      .map((d) => ({
+        title: d.title,
+        href: `/dashboard/applications/${d.id}`,
+        icon: Briefcase,
+        keywords: `job application ${d.keywords ?? ""}`,
+        group: "Jobs",
+      }));
     return [
       ...createActions.map((a) => ({ ...a, group: "Create" })),
       ...navGroups.flatMap((g) => g.items.map((i) => ({ ...i, group: "Go to" }))),
       ...accountItems.map((i) => ({ ...i, group: "Go to" })),
       ...docs,
+      ...jobs,
     ];
   }, [recent]);
 
@@ -102,8 +114,13 @@ function Palette({ recent, onDone }: { recent: RecentDoc[]; onDone: () => void }
     const scored = all
       .map((c, order) => ({ c, s: scoreCommand(c, query), order }))
       .filter((x) => x.s > 0);
-    if (query.trim()) scored.sort((a, b) => b.s - a.s || a.order - b.order);
-    return scored.map((x) => x.c);
+    if (query.trim()) {
+      scored.sort((a, b) => b.s - a.s || a.order - b.order);
+      return scored.map((x) => x.c);
+    }
+    // Unfiltered, show only the five most recent jobs; typing searches all of them.
+    let jobs = 0;
+    return scored.map((x) => x.c).filter((c) => c.group !== "Jobs" || jobs++ < 5);
   }, [all, query]);
 
   const active = Math.min(index, Math.max(results.length - 1, 0));
