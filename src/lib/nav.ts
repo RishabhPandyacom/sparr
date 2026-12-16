@@ -14,6 +14,8 @@ import {
   Wand2,
   FileUp,
   Mic,
+  AudioLines,
+  BookOpen,
   type LucideIcon,
 } from "lucide-react";
 
@@ -49,6 +51,8 @@ export const navGroups: NavGroup[] = [
     label: "Practice",
     items: [
       { title: "Mock interviews", href: "/dashboard/interviews", icon: MessageSquareCode, keywords: "interview practice coding mcq" },
+      { title: "Practice room", href: "/dashboard/practice", icon: AudioLines, keywords: "rehearse answer speak voice star question" },
+      { title: "Story bank", href: "/dashboard/stories", icon: BookOpen, keywords: "star stories examples behavioural competencies" },
       { title: "Salary negotiator", href: "/dashboard/salary-negotiator", icon: Calculator, keywords: "offer pay compensation negotiate" },
       { title: "Job board", href: "/dashboard/job-board", icon: Briefcase, badge: "Soon", keywords: "jobs listings" },
     ],
@@ -72,6 +76,8 @@ export const createActions: NavItem[] = [
   { title: "Import an existing résumé", href: "/dashboard/resumes/import", icon: FileUp, keywords: "paste upload parse" },
   { title: "New cover letter", href: "/dashboard/cover-letters/new", icon: Mail, keywords: "create letter" },
   { title: "Start a mock interview", href: "/dashboard/interviews/new", icon: Mic, keywords: "practice new interview" },
+  { title: "Add a story", href: "/dashboard/stories?new=1", icon: BookOpen, keywords: "star example behavioural" },
+  { title: "Practise an answer", href: "/dashboard/practice", icon: AudioLines, keywords: "rehearse question speak" },
   { title: "Add a job", href: "/dashboard/applications?new=1", icon: KanbanSquare, keywords: "log application track paste posting" },
 ];
 
