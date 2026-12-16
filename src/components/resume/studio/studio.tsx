@@ -474,10 +474,10 @@ export function ResumeStudio({
                     className={cn(
                       "ml-1 rounded px-1 text-[10px] tabular-nums",
                       analysis.score >= 72
-                        ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                        ? "bg-mint text-[#14663c]"
                         : analysis.score >= 55
-                          ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
-                          : "bg-rose-500/15 text-rose-600 dark:text-rose-400",
+                          ? "bg-butter text-[#7a4a00]"
+                          : "bg-rose text-[#9b1c33]",
                     )}
                   >
                     {analysis.score}
@@ -490,7 +490,8 @@ export function ResumeStudio({
                   Write
                 </RailTab>
                 <RailTab active={rightTab === "history"} onClick={() => setRightTab("history")}>
-                  <Layers className="size-3.5" />
+                  <Layers className="size-3.5" aria-hidden />
+                  <span className="sr-only">Version history</span>
                 </RailTab>
               </div>
             )}

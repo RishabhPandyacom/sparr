@@ -1,10 +1,14 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Editor from "@monaco-editor/react";
+import Editor, { loader } from "@monaco-editor/react";
 import { Loader2, Play } from "lucide-react";
 import { submitCode } from "@/lib/interview/actions";
 import { Button } from "@/components/ui/button";
+
+// Self-hosted (copied to public/ by scripts/copy-monaco.mjs) rather than the
+// library's default CDN, so the coding round has no third-party runtime dependency.
+loader.config({ paths: { vs: "/monaco/vs" } });
 
 export function CodingRoom({
   sessionId,

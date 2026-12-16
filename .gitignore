@@ -43,3 +43,6 @@ next-env.d.ts
 
 # Stray provider key files (keep on disk, out of git)
 nvidiakeys.env
+
+# self-hosted Monaco, copied at build time by scripts/copy-monaco.mjs
+/public/monaco

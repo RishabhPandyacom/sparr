@@ -37,7 +37,7 @@ export default async function CodingInterviewPage({
     <div className="mx-auto max-w-6xl">
       <h1 className="mb-1 text-2xl font-semibold tracking-tight">Coding Challenge</h1>
       <p className="mb-5 text-muted-foreground">
-        Write your solution in the editor, then submit for an AI review.
+        Write your solution in the editor, then submit it for rubric-based feedback.
       </p>
       <AntiCheatBoundary>
         <CodingRoom
