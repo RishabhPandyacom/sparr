@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TOOLS, toolHref } from "@/lib/marketing/tools";
 import { Logo } from "./logo";
 
 const COLS: { title: string; links: { href: string; label: string }[] }[] = [
@@ -11,6 +12,10 @@ const COLS: { title: string; links: { href: string; label: string }[] }[] = [
       { href: "/#product", label: "Application tracker" },
       { href: "/#product", label: "Salary negotiator" },
     ],
+  },
+  {
+    title: "Free tools",
+    links: TOOLS.map((t) => ({ href: toolHref(t.slug), label: t.name })),
   },
   {
     title: "Company",
@@ -29,7 +34,7 @@ const COLS: { title: string; links: { href: string; label: string }[] }[] = [
 export function SiteFooter() {
   return (
     <footer className="border-t border-line bg-paper-2/60">
-      <div className="mx-auto grid max-w-[1200px] gap-12 px-5 py-16 sm:px-8 md:grid-cols-[1.4fr_repeat(3,1fr)]">
+      <div className="mx-auto grid max-w-[1200px] gap-12 px-5 py-16 sm:px-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
         <div>
           <Logo />
           <p className="mt-4 max-w-[280px] text-[14px] leading-relaxed text-fg-2">

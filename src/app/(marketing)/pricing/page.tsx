@@ -22,8 +22,7 @@ const ROWS: [string, string | boolean, string | boolean, string | boolean][] = [
   ["Cover letters", "1 per month", "Unlimited", "Unlimited"],
   ["Career plan and readiness score", true, true, true],
   ["Application tracker", true, true, true],
-  ["Salary calculator", true, true, true],
-  ["Salary negotiation scripts", false, false, true],
+  ["Salary calculator and negotiation scripts", true, true, true],
   ["Email and push reminders", false, false, true],
   ["Early access to the Auto-Apply Job Board", false, false, true],
 ];

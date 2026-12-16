@@ -6,6 +6,7 @@ import { Showcase } from "@/components/mk/showcase";
 import { Transparency } from "@/components/mk/transparency";
 import { Bento } from "@/components/mk/bento";
 import { Audience } from "@/components/mk/audience";
+import { ToolsTeaser } from "@/components/mk/tools-teaser";
 import { PricingSection } from "@/components/mk/pricing-section";
 import { Faq } from "@/components/mk/faq";
 import { FinalCta } from "@/components/mk/final-cta";
@@ -60,6 +61,7 @@ export default function LandingPage() {
       <Transparency />
       <Bento />
       <Audience />
+      <ToolsTeaser />
       <PricingSection />
       <Faq />
       <FinalCta />

@@ -11,8 +11,8 @@ import { createClient } from "@/lib/supabase/client";
 const NAV = [
   { href: "/#product", label: "Product" },
   { href: "/#features", label: "Features" },
+  { href: "/tools", label: "Free tools" },
   { href: "/pricing", label: "Pricing" },
-  { href: "/#faq", label: "FAQ" },
 ];
 
 export function HeaderShell() {
