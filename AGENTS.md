@@ -292,6 +292,32 @@ app uses; it does **not** enforce RLS, so it is no substitute for a real
 
 ---
 
+## 6e. Tailoring, cover letters & free tools (phase 4)
+
+- `src/lib/resume/tailor.ts`: pure, tested. Reorders bullets and skills by
+  posting relevance, optionally sets the headline, adds only user-confirmed
+  skills. `tailor-actions.ts` makes the copy, links it to the job and opens the
+  studio with `?job=<id>&tailored=1` (the studio shows a "Tailored copy for"
+  strip and opens its Tailor tab with the posting loaded).
+- `src/lib/cover-letter/compose.ts`: the rule-based letter. The mock provider's
+  `cover_letter` hint delegates to it; the résumé travels in `mockContext` as
+  JSON. Never let it invent a fact: anything unknown is a `[prompt]`.
+- `src/lib/ats/check.ts`: readability checks on pasted text plus the existing
+  scorer and keyword matcher.
+- Salary: one engine, `backend/app/engines/salary.py`. Signed-in callers use
+  `/api/salary/estimate`, the public site `/api/public/salary-estimate`
+  (`routers/tools.py`, rate-limited). `SalaryTool` (`src/components/salary/`)
+  serves both via `mode`. `src/lib/api/public.ts` has no Supabase import.
+- Public tools: catalogue and copy in `src/lib/marketing/tools.ts` (tested: no
+  "AI", no statistics). Pages in `src/app/(marketing)/tools/`, frame in
+  `src/components/mk/tools/tool-page.tsx`, islands in `src/components/tools/`.
+  Adding a tool = a catalogue entry, a page and an island; header, footer,
+  sitemap and the landing teaser pick it up.
+- `node scripts/check-phase4.mjs` drives all of it in a browser against a fresh
+  harness (tools signed out, tailoring, cover letter, salary, axe, phone width).
+
+---
+
 ## 7. Current state
 
 Feature-complete MVP. Auth, résumé/CV studio, cover letters, mock interviews

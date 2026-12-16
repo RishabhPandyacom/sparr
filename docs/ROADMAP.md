@@ -23,7 +23,7 @@ Rules for every phase:
 | **1. Brand & marketing site** | New design system (tokens, type, motion), landing page with smooth scroll storytelling, pricing, auth screens, legal pages, SEO infrastructure (metadata, sitemap, robots, OG image, JSON-LD) | **done** |
 | **2. App shell & restyle** | New sidebar/topbar, `⌘K` command palette, every existing dashboard screen moved to the new system, a real "Today" home, drag-and-drop pipeline board, studio fit-to-width and focus mode, self-hosted Monaco. Dark mode deferred (below) | **done** |
 | **3. Job workspace** | Jobs as records (work mode, pay, deadline, priority, tags, source, linked résumé and cover letter); board, table and calendar views over one URL-driven filter; saved views; paste-a-posting capture; per-job page with keyword fit, interview rounds, tasks, notes and an automatic activity log; Today agenda and tasks; jobs in `⌘K`. Reminders by email move to phase 7 | **done** |
-| **4. Tailor engine & free tools** | Résumé against job description fit and one-click tailored versions, ATS checker, public no-signup tools (ATS checker, salary calculator, cover letter) as SEO entry points | planned |
+| **4. Tailor engine & free tools** | One-click tailored résumé copies per job (bullets and skills reordered, headline set, only confirmed skills added); cover letters drafted from the user's own résumé lines; ATS readability check; one salary engine for the app and the web; public `/tools` (ATS checker, keyword finder, salary calculator, cover-letter generator) with FAQ and structured data | **done** |
 | **5. Interview lab** | STAR story bank, role question banks, voice practice in the browser (filler words, pace, replay), deeper rubrics, in-browser coding test runner | planned |
 | **6. Network, offers, insight** | Contacts and referral CRM with follow-up cadence, offer comparison, funnel analytics, auto-written weekly review | planned |
 | **7. Campus & platform** | Cohort admin and placement reports, Stripe billing, calendar feed, email reminders, onboarding, referrals, public profile | planned |
@@ -67,6 +67,28 @@ Rules for every phase:
   never shift; instants (interview rounds) render only after hydration, in the
   viewer's zone.
 
+- **Tailoring reorders, never rewrites (phase 4).** A tailored copy leads each
+  role with the bullets the posting cares about and puts matching skills first.
+  Wording, dates, employers and numbers are copied exactly, and a missing skill
+  is added only when the user ticks it. The original résumé is never changed.
+- **Cover letters quote the user (phase 4).** The composer
+  (`src/lib/cover-letter/compose.ts`) builds the letter from the résumé bullets
+  that best match the posting and names only skills the résumé lists. What it
+  cannot know (why this company) is a visible `[prompt]`; the editor counts the
+  prompts left. It sits behind the mock text provider, so a real model later
+  replaces it without touching the page.
+- **One salary engine (phase 4).** The Python engine that the career plan uses
+  now also backs the Salary Negotiator and the public calculator
+  (`POST /api/public/salary-estimate`, no account, soft per-client limit). The
+  separate USD-only TypeScript estimator was deleted because it gave different
+  numbers.
+- **Negotiation scripts are free.** They were listed as Premium-only but were
+  never gated, and the public tool gives them away, so pricing and the seed now
+  say so.
+- **Free tools run in the browser.** The ATS checker, keyword finder and
+  cover-letter generator reuse the app's pure engines client-side, so nothing
+  typed is uploaded. The pages are static and say exactly that.
+
 ## Known gaps (not hidden, not yet fixed)
 
 - Migration `0006_job_workspace.sql` is verified by the API tests and the mock
@@ -74,6 +96,11 @@ Rules for every phase:
   the build environment). Run it before deploying.
 - No reminders leave the app yet: due tasks and rounds show on Today and the
   calendar only. Email delivery is phase 7.
+
+- The ATS checker reads pasted text, not PDF or Word files. A file importer
+  needs a client-side PDF text extractor; deferred rather than half-built.
+- The public salary limiter is in memory, so it is per server instance and
+  resets on a cold start. It is a courtesy brake, not abuse protection.
 
 - Only the mock-interview allowance is enforced; template and cover-letter plan
   limits are advertised but not checked in-app.
