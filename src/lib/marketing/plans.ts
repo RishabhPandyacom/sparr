@@ -23,7 +23,7 @@ export const PLANS: MarketingPlan[] = [
       "3 mock interviews a month",
       "Résumé builder with 5 templates",
       "1 cover letter a month",
-      "Salary calculator",
+      "Salary calculator and negotiation scripts",
       "Career plan and application tracker",
     ],
     cta: "Start free",
@@ -51,7 +51,6 @@ export const PLANS: MarketingPlan[] = [
     features: [
       "Unlimited mock interviews",
       "Everything in Pro",
-      "Salary negotiation scripts",
       "Early access to the Auto-Apply Job Board",
       "Email and push reminders",
     ],
