@@ -126,7 +126,7 @@ export function JobPage({
 
       <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-5">
-          <DescriptionPanel app={app} fit={fit} onPatch={patch} />
+          <DescriptionPanel app={app} fit={fit} resumes={resumes} onPatch={patch} />
           <RoundsPanel
             applicationId={app.id}
             rounds={events.filter((e) => e.kind === "interview")}
@@ -283,7 +283,7 @@ function DocumentsCard({
               <FileText className="size-3.5 text-fg-3" aria-hidden /> Résumé sent
             </label>
             {app.resume_id && (
-              <Link href={`/dashboard/resumes/${app.resume_id}/edit`} className="text-xs font-medium text-brand hover:underline">
+              <Link href={`/dashboard/resumes/${app.resume_id}/edit?job=${app.id}`} className="text-xs font-medium text-brand hover:underline">
                 Open
               </Link>
             )}

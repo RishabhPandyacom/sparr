@@ -237,3 +237,8 @@ export function guessRoleFromJd(jd: string): string | null {
   }
   return null;
 }
+
+/** True when `text` mentions `term` the way the matcher counts it (case, plurals, -ing/-ed). */
+export function mentions(text: string, term: string): boolean {
+  return containsTerm(normalize(text), term);
+}
