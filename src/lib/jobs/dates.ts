@@ -80,3 +80,14 @@ export function formatInstant(iso: string) {
     minute: "2-digit",
   });
 }
+
+/** The 6×7 days shown for a month, Monday first, as YYYY-MM-DD. `month` is 0-based. */
+export function monthGrid(year: number, month: number): string[] {
+  const first = new Date(Date.UTC(year, month, 1));
+  const lead = (first.getUTCDay() + 6) % 7; // days before the 1st, Monday = 0
+  const start = Date.UTC(year, month, 1 - lead);
+  return Array.from({ length: 42 }, (_, i) => new Date(start + i * 86_400_000).toISOString().slice(0, 10));
+}
+
+/** An instant → the calendar day it falls on in the viewer's zone. */
+export const localYmd = (iso: string) => todayYmd(new Date(iso));
