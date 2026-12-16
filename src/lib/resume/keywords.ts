@@ -48,6 +48,13 @@ const STOPWORDS = new Set([
   "build","building","drive","driving","own","ownership","partner","partnering","stakeholders","cross",
   "functional","functionally","collaborate","collaborating","communication","communicate","written","verbal",
   "please","offer","offers","benefits","salary","equal","opportunity","employer","diversity","inclusive",
+  // short function words and contraction tails ("you'll" → "ll")
+  "a","an","as","at","be","by","do","if","in","is","it","of","on","or","so","to","up","us","we","ll","re","ve",
+  "may","per","via","who","why","yet","too","both","just","over","under","after","before","then","them","those",
+  // filler that says nothing about a skill
+  "accurate","timely","attention","detail","details","confidence","confident","maintain","maintaining","clear",
+  "related","relevant","field","fields","degree","similar","equivalent","minimum","various","key","high","quality",
+  "hybrid","remote","onsite","office","super","superannuation","package","per annum","annum","full-time","part-time","permanent","contract","based","location",
 ]);
 
 /**

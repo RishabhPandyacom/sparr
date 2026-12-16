@@ -284,9 +284,8 @@ export function JobsWorkspace({
         </DropdownMenu>
 
         {query.view !== "calendar" && (
-          <label className="relative">
-            <span className="sr-only">Sort by</span>
-            <select
+          <select
+              aria-label="Sort by"
               value={`${query.sort}:${query.dir}`}
               onChange={(e) => {
                 const [sort, dir] = e.target.value.split(":");
@@ -305,7 +304,6 @@ export function JobsWorkspace({
                 </option>
               )}
             </select>
-          </label>
         )}
 
         {filtered && (

@@ -48,3 +48,29 @@ describe("today insights", () => {
     expect(greeting(20)).toBe("Good evening");
   });
 });
+
+describe("upcoming", () => {
+  it("keeps future rounds and closing dates inside the horizon, soonest first", async () => {
+    const { upcoming } = await import("./insights");
+    const job = { id: "j1", company: "Kite", role: "Analyst", status: "applied" as const };
+    const ev = (id: string, occurs_at: string) => ({
+      id, application_id: "j1", kind: "interview" as const, title: `Round ${id}`, body: null, occurs_at, meta: {}, created_at: occurs_at, job,
+    });
+    const now = new Date("2027-03-10T09:00:00Z");
+    const items = upcoming(
+      {
+        interviews: [ev("past", "2027-03-09T09:00:00Z"), ev("soon", "2027-03-12T01:00:00Z"), ev("far", "2027-04-30T01:00:00Z")],
+        tasks: [],
+        deadlines: [
+          { date: "2027-03-10", job },
+          { date: "2027-03-09", job },
+          { date: "2027-03-24", job },
+          { date: "2027-03-25", job },
+        ],
+      },
+      now,
+      "2027-03-10",
+    );
+    expect(items.map((i) => (i.kind === "interview" ? i.title : i.day))).toEqual(["2027-03-10", "Round soon", "2027-03-24"]);
+  });
+});

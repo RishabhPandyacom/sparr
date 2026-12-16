@@ -39,7 +39,13 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
     resumes?.find((r) => r.id === app.resume_id) ?? resumes?.find((r) => r.is_primary) ?? resumes?.[0] ?? null;
   let fit: Fit | null = null;
   if (fitResume && app.job_description && app.job_description.trim().length > 60) {
-    const m = matchKeywords(app.job_description, normalizeContent(fitResume.content, fitResume.doc_type === "cv" ? "cv" : "resume"));
+    // The employer's own name and the job's location are not skills: drop them before matching.
+    const own = [app.company, ...(app.location ?? "").split(/[,·|/]/)]
+      .map((w) => w.trim())
+      .filter((w) => w.length > 2)
+      .map((w) => new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"));
+    const jd = own.reduce((t, re) => t.replace(re, " "), app.job_description);
+    const m = matchKeywords(jd, normalizeContent(fitResume.content, fitResume.doc_type === "cv" ? "cv" : "resume"));
     fit = {
       resumeId: fitResume.id,
       resumeTitle: fitResume.title,

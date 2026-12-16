@@ -72,7 +72,7 @@ export const createActions: NavItem[] = [
   { title: "Import an existing résumé", href: "/dashboard/resumes/import", icon: FileUp, keywords: "paste upload parse" },
   { title: "New cover letter", href: "/dashboard/cover-letters/new", icon: Mail, keywords: "create letter" },
   { title: "Start a mock interview", href: "/dashboard/interviews/new", icon: Mic, keywords: "practice new interview" },
-  { title: "Log an application", href: "/dashboard/applications?new=1", icon: KanbanSquare, keywords: "add job track" },
+  { title: "Add a job", href: "/dashboard/applications?new=1", icon: KanbanSquare, keywords: "log application track paste posting" },
 ];
 
 export function isActive(href: string, pathname: string) {

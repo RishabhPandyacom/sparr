@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api/client";
 import type { AppStatus, Application, JobDetail, JobTask } from "@/lib/api/types";
 import { formatSalary, PRIORITIES, STATUSES, statusDot, workModeLabel } from "@/lib/jobs/model";
-import { dueLabel, formatDay, todayYmd, useHydrated } from "@/lib/jobs/dates";
+import { formatDay, relativeDays, todayYmd, useHydrated } from "@/lib/jobs/dates";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -135,7 +135,7 @@ export function JobPage({
           <Timeline applicationId={app.id} events={events} onChange={reload} />
         </div>
         <aside className="flex min-w-0 flex-col gap-5" aria-label="Job details">
-          <Panel title="Tasks" action={<span className="text-xs text-fg-3 tabular-nums">{openTasks} open</span>}>
+          <Panel title="Tasks" id="tasks" action={<span className="text-xs text-fg-3 tabular-nums">{openTasks} open</span>}>
             <TaskList
               tasks={tasks}
               applicationId={app.id}
@@ -169,10 +169,10 @@ function Header({
         <p className="mt-1 truncate text-[15px] text-fg-2">{sub}</p>
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-2">
-        <label className="relative">
-          <span className="sr-only">Stage</span>
+        <div className="relative">
           <span className={cn("pointer-events-none absolute top-1/2 left-3 size-2 -translate-y-1/2 rounded-full", statusDot(app.status))} />
           <select
+            aria-label="Stage"
             value={app.status}
             onChange={(e) => onPatch({ status: e.target.value as AppStatus })}
             className="h-9 cursor-pointer appearance-none rounded-full border border-line-2 bg-white pr-8 pl-7 text-sm font-medium outline-none hover:bg-paper focus-visible:ring-4 focus-visible:ring-brand/20"
@@ -184,10 +184,10 @@ function Header({
             ))}
           </select>
           <ChevronRight className="pointer-events-none absolute top-1/2 right-3 size-3.5 -translate-y-1/2 rotate-90 text-fg-3" aria-hidden />
-        </label>
-        <label className="relative">
-          <span className="sr-only">Priority</span>
+        </div>
+        <div className="relative">
           <select
+            aria-label="Priority"
             value={String(app.priority ?? 0)}
             onChange={(e) => onPatch({ priority: Number(e.target.value) })}
             className="h-9 cursor-pointer appearance-none rounded-full border border-line-2 bg-white pr-8 pl-3 text-sm outline-none hover:bg-paper focus-visible:ring-4 focus-visible:ring-brand/20"
@@ -199,7 +199,7 @@ function Header({
             ))}
           </select>
           <ChevronRight className="pointer-events-none absolute top-1/2 right-3 size-3.5 -translate-y-1/2 rotate-90 text-fg-3" aria-hidden />
-        </label>
+        </div>
         {app.job_url && (
           <a
             href={app.job_url}
@@ -242,7 +242,7 @@ function Facts({ app, openTasks }: { app: Application; openTasks: number }) {
     const open = app.status === "wishlist" || app.status === "applied";
     items.push({
       label: "Closes",
-      value: today ? `${formatDay(app.deadline)} · ${dueLabel(app.deadline, today)}` : formatDay(app.deadline),
+      value: today ? `${formatDay(app.deadline)} · ${relativeDays(app.deadline, today)}` : formatDay(app.deadline),
       tone: open && n != null && n <= 3 && n >= 0 ? "text-[#b4233c]" : undefined,
     });
   }
@@ -250,9 +250,9 @@ function Facts({ app, openTasks }: { app: Application; openTasks: number }) {
   items.push({ label: "Source", value: app.source ?? "Not set" });
   items.push({ label: "Open tasks", value: openTasks });
   return (
-    <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3 lg:grid-cols-5">
-      {items.map((i) => (
-        <div key={i.label} className="min-w-0 bg-white px-4 py-3">
+    <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:flex">
+      {items.map((i, n) => (
+        <div key={i.label} className={cn("min-w-0 bg-white px-4 py-3 sm:flex-1", items.length % 2 === 1 && n === items.length - 1 && "col-span-2")}>
           <dt className="text-xs text-fg-3">{i.label}</dt>
           <dd className={cn("mt-0.5 truncate text-sm font-medium tabular-nums", i.tone)}>{i.value}</dd>
         </div>
@@ -275,7 +275,7 @@ function DocumentsCard({
   const selectCls =
     "h-9 w-full min-w-0 cursor-pointer rounded-lg border border-line-2 bg-white px-2.5 text-sm outline-none focus-visible:border-brand focus-visible:ring-4 focus-visible:ring-brand/15";
   return (
-    <Panel title="Documents">
+    <Panel title="Documents" id="documents">
       <div className="flex flex-col gap-4">
         <div>
           <div className="mb-1.5 flex items-center justify-between">
@@ -315,7 +315,7 @@ function DocumentsCard({
               <Mail className="size-3.5 text-fg-3" aria-hidden /> Cover letter
             </label>
             {app.cover_letter_id && (
-              <Link href={`/dashboard/cover-letters/${app.cover_letter_id}`} className="text-xs font-medium text-brand hover:underline">
+              <Link href={`/dashboard/cover-letters/${app.cover_letter_id}/edit`} className="text-xs font-medium text-brand hover:underline">
                 Open
               </Link>
             )}

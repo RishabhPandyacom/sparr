@@ -19,7 +19,7 @@ export function Greeting({ name }: { name: string }) {
 export function TodayDate() {
   const label = useSyncExternalStore(
     noop,
-    () => new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }),
+    () => new Date().toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long" }),
     () => "",
   );
   return <p className="mb-1.5 h-5 text-[13px] font-medium text-fg-3">{label}</p>;

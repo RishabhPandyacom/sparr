@@ -83,10 +83,10 @@ export function TableView({
                   </Link>
                 </td>
                 <td className="px-3 py-2.5">
-                  <label className="relative block">
-                    <span className="sr-only">Stage for {a.company}</span>
+                  <div className="relative">
                     <span className={cn("pointer-events-none absolute top-1/2 left-2.5 size-2 -translate-y-1/2 rounded-full", statusDot(a.status))} />
                     <select
+                      aria-label={`Stage for ${a.company}`}
                       value={a.status}
                       onChange={(e) => onMove(a, e.target.value as AppStatus)}
                       className="h-8 w-full cursor-pointer appearance-none rounded-lg border border-transparent bg-transparent pr-2 pl-6 text-[13px] outline-none hover:border-line hover:bg-white focus-visible:border-brand focus-visible:ring-4 focus-visible:ring-brand/15"
@@ -97,7 +97,7 @@ export function TableView({
                         </option>
                       ))}
                     </select>
-                  </label>
+                  </div>
                 </td>
                 <td className="px-3 py-2.5">
                   {a.priority > 0 ? (

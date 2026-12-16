@@ -60,6 +60,13 @@ export function dueLabel(ymd: string, today: string) {
   return formatDay(ymd);
 }
 
+/** Always relative, never a date: "today", "in 12 days", "3 days ago". */
+export function relativeDays(ymd: string, today: string) {
+  const n = daysUntil(ymd, today);
+  if (n === 0 || n === 1 || n === -1) return dueLabel(ymd, today);
+  return n > 0 ? `in ${n} days` : `${-n} days ago`;
+}
+
 /** ISO instant → value for <input type="datetime-local"> in the viewer's zone. */
 export function toLocalInput(iso: string) {
   const d = new Date(iso);
@@ -71,8 +78,11 @@ export function fromLocalInput(value: string) {
   return new Date(value).toISOString();
 }
 
+/** "3:46 pm" in the viewer's zone. */
+export const formatTime = (iso: string) => new Date(iso).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" });
+
 export function formatInstant(iso: string) {
-  return new Date(iso).toLocaleString(undefined, {
+  return new Date(iso).toLocaleString("en-AU", {
     weekday: "short",
     day: "numeric",
     month: "short",
