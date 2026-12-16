@@ -222,6 +222,58 @@ try {
     expect(explained === 5, `explanations: ${explained}`);
   });
 
+  const setCode = (code) =>
+    page.evaluate((code) => {
+      const ed = window.monaco.editor.getEditors()[0];
+      ed.setValue(code);
+    }, code);
+  const startCoding = async (topic) => {
+    await page.goto(`${BASE}/dashboard/interviews/new`);
+    await hydrated();
+    await page.getByRole("button", { name: /Coding challenge/ }).click();
+    await page.fill("#topic", topic);
+    await Promise.all([page.waitForURL(/\/coding$/, { timeout: 15000 }), page.getByRole("button", { name: "Start interview" }).click()]);
+    await hydrated();
+    await page.waitForFunction(() => window.monaco?.editor?.getEditors?.().length > 0, null, { timeout: 20000 });
+    await page.waitForTimeout(800); // let the React wrapper subscribe to editor changes
+  };
+
+  await check("coding: JavaScript runs in a worker, examples then hidden tests", async () => {
+    await resetAllowance();
+    await startCoding("stacks");
+    await page.getByRole("heading", { name: "Valid Parentheses" }).waitFor();
+    await setCode("function isValid(s) {\n  return true;\n}\n");
+    await page.getByRole("button", { name: "Run examples" }).click();
+    await page.getByText("1 / 2 passed").waitFor({ timeout: 10000 });
+    await setCode("function isValid(s) {\n  while (true) {}\n}\n");
+    await page.getByRole("button", { name: "Run examples" }).click();
+    await page.getByText(/Stopped after 4 seconds/).waitFor({ timeout: 10000 });
+    await setCode("function isValid(s) {\n  console.log('checking', s);\n  return true;\n}\n");
+    await page.getByRole("button", { name: "Run examples" }).click();
+    await page.getByText("1 / 2 passed").waitFor({ timeout: 10000 });
+    await page.getByRole("tab", { name: /Console \(2\)/ }).click();
+    await page.getByText('checking ()[]{}').waitFor();
+  });
+
+  await check("coding: Python runs in the browser via Pyodide", async () => {
+    await page.getByRole("radio", { name: "Python" }).click();
+    await setCode("def is_valid(s):\n    st, p = [], {')': '(', ']': '[', '}': '{'}\n    for c in s:\n        if c in '([{':\n            st.append(c)\n        elif not st or st.pop() != p[c]:\n            return False\n    return not st\n");
+    await page.waitForFunction(() => !document.body.innerText.includes("Loading Python"), null, { timeout: 60000 });
+    await page.getByRole("button", { name: "Run examples" }).click();
+    await page.getByText("2 / 2 passed").waitFor({ timeout: 60000 });
+  });
+
+  await check("coding: submit grades every test and reviews the approach", async () => {
+    await page.getByRole("radio", { name: "JavaScript" }).click();
+    await setCode("// Push openers; every closer must match the top of the stack.\nfunction isValid(s) {\n  const pairs = { ')': '(', ']': '[', '}': '{' };\n  const stack = [];\n  for (const c of s) {\n    if ('([{'.includes(c)) stack.push(c);\n    else if (stack.pop() !== pairs[c]) return false;\n  }\n  return stack.length === 0;\n}\n");
+    await Promise.all([page.waitForURL(/\/results/, { timeout: 20000 }), page.getByRole("button", { name: "Submit" }).click()]);
+    await hydrated();
+    resultPages.push(new URL(page.url()).pathname);
+    await page.getByText("10 / 10").waitFor();
+    await page.getByText(/Passed all 7 tests/).first().waitFor();
+    await page.getByRole("heading", { name: "What worked" }).waitFor();
+  });
+
   const axeSrc = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
   const routes = ["/dashboard/stories", "/dashboard/practice", `/dashboard/practice?job=${id(40)}`, ...resultPages];
   await check("axe: no violations", async () => {

@@ -46,3 +46,5 @@ nvidiakeys.env
 
 # self-hosted Monaco, copied at build time by scripts/copy-monaco.mjs
 /public/monaco
+# self-hosted Pyodide, copied at build time by scripts/copy-pyodide.mjs
+/public/pyodide

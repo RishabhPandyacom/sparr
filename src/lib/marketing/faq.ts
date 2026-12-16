@@ -13,7 +13,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "How do the mock interviews work?",
-    a: "Choose a role and start a chat, multiple-choice or live coding round. Each answer is scored against a rubric you can read, and you can review every answer afterwards. Coding rounds run in a real editor with JavaScript, Python or Java.",
+    a: "Choose a role and start a chat, multiple-choice or live coding round. Each answer is scored against a rubric you can read, and you can review every answer afterwards. Coding rounds use a real editor with JavaScript or Python, and your code is tested right in the browser.",
   },
   {
     q: "Is Sparr an AI chatbot?",

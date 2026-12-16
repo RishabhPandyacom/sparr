@@ -7,14 +7,16 @@ import type {
 import { composeCoverLetter } from "@/lib/cover-letter/compose";
 import { chatReport, nextChatQuestion, type ChatTurn } from "@/lib/interview/interviewer";
 import { pickMcq } from "@/lib/interview/mcq";
+import { reviewSubmission, type Outcome } from "@/lib/coding/grade";
+import { getProblem } from "@/lib/coding/problems";
 import { toTurns } from "../prompts/interview";
 import { normalizeContent, type ResumeContent } from "@/lib/resume/schema";
 
 /**
  * Deterministic, offline provider. Each hint delegates to a rule-based engine
  * that runs on the user's own data: the cover-letter composer, the interviewer
- * (src/lib/interview/interviewer.ts) and the MCQ bank. Code review is still
- * canned. Nothing here calls a network service. A real provider can be
+ * (src/lib/interview/interviewer.ts), the MCQ bank and the code reviewer
+ * (src/lib/coding/grade.ts). Nothing here calls a network service. A real provider can be
  * swapped in via AI_PROVIDER=anthropic|openai behind the same interface.
  */
 export class MockAiProvider implements AiProvider {
@@ -66,7 +68,7 @@ export class MockAiProvider implements AiProvider {
       case "mcq_questions":
         return { questions: mockMcqQuestions(input.mockContext ?? {}) };
       case "code_review":
-        return mockCodeReview();
+        return mockCodeReview(input.mockContext ?? {});
       default:
         return {};
     }
@@ -118,18 +120,18 @@ function mockMcqQuestions(ctx: Record<string, string | undefined>) {
   );
 }
 
-function mockCodeReview() {
-  return {
-    ai_review:
-      "Your solution is correct for the common case and readable. Consider edge cases (empty input, very large input) and add a brief comment explaining the core idea. Naming is clear; the main loop could be simplified with a built-in.",
-    ai_score: 7.5,
-    ai_strengths: [
-      "Correct handling of the primary case",
-      "Readable, consistent naming",
-    ],
-    ai_issues: [
-      "No handling for empty / null input",
-      "Could reduce nesting for clarity",
-    ],
-  };
+/** The rule-based review: test outcomes plus a read of the code. */
+function mockCodeReview(ctx: Record<string, string | undefined>) {
+  const problem = ctx.problemId ? getProblem(ctx.problemId) : undefined;
+  if (!problem) {
+    return { ai_review: "This submission couldn't be matched to a problem with tests, so it wasn't scored.", ai_score: 0, ai_strengths: [], ai_issues: [] };
+  }
+  let outcomes: Outcome[] = [];
+  try {
+    outcomes = JSON.parse(ctx.results ?? "[]");
+  } catch {
+    outcomes = [];
+  }
+  const r = reviewSubmission(problem, ctx.code ?? "", ctx.language === "python" ? "python" : "javascript", outcomes);
+  return { ai_review: r.summary, ai_score: r.score, ai_strengths: r.strengths, ai_issues: r.issues };
 }
