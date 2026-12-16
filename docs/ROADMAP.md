@@ -19,7 +19,7 @@ Rules for every phase:
 
 | Phase | Scope | Status |
 |---|---|---|
-| **1. Brand & marketing site** | New design system (tokens, type, motion), landing page with smooth scroll storytelling, pricing, auth screens, legal pages, SEO infrastructure (metadata, sitemap, robots, OG image, JSON-LD) | in progress |
+| **1. Brand & marketing site** | New design system (tokens, type, motion), landing page with smooth scroll storytelling, pricing, auth screens, legal pages, SEO infrastructure (metadata, sitemap, robots, OG image, JSON-LD) | **done** |
 | **2. App shell & restyle** | New sidebar/topbar, `⌘K` command palette, dark mode, toasts and empty states, every existing dashboard screen moved to the new system, a real "Today" home | planned |
 | **3. Job workspace** | Jobs as records: table, board, calendar and timeline views, saved filters, custom fields, per-job page with notes/documents/rounds/offer, paste-a-job-description capture, tasks and reminders, activity log | planned |
 | **4. Tailor engine & free tools** | Résumé against job description fit and one-click tailored versions, ATS checker, public no-signup tools (ATS checker, salary calculator, cover letter) as SEO entry points | planned |

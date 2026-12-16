@@ -1,3 +1,5 @@
+> **Superseded for public pages.** Marketing and auth now use design system v2 (paper / ink / one accent, Geist + Instrument Serif, tokens `paper`, `fg`, `line`, `brand` in `globals.css`, components in `src/components/mk/`). This neobrutalist spec remains only for the dashboard until phase 2 migrates it. See `docs/ROADMAP.md`.
+
 # Design
 
 Source of truth: `design/gen-z-landing/*.dc.html` (7 pages, pre-approved handoff). This doc extracts the token system so implementation stays consistent across files without re-reading the mockups each time.

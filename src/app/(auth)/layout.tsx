@@ -1,34 +1,59 @@
-import Link from "next/link";
-import { Sparkles } from "lucide-react";
+import type { Metadata } from "next";
+import { Check } from "lucide-react";
+import { Logo } from "@/components/mk/logo";
+import { ScaledStage } from "@/components/mk/scaled-stage";
+import { PlanScreen, SCREEN_H, SCREEN_W } from "@/components/mk/screens";
 
-export default function AuthLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export const metadata: Metadata = {
+  robots: { index: false, follow: true },
+};
+
+export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative flex min-h-svh flex-col items-center justify-center gap-7 overflow-hidden bg-cream-app p-6">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -left-24 -top-24 size-72 rounded-full border-2 border-ink bg-lime opacity-80"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -bottom-28 -right-20 size-80 rounded-full border-2 border-ink bg-pink/80"
-      />
-      <Link
-        href="/"
-        className="relative flex items-center gap-2.5 font-display text-2xl font-extrabold tracking-tight"
-      >
-        <span className="flex size-10 items-center justify-center rounded-xl border-2 border-ink bg-purple shadow-[3px_3px_0_var(--brand-ink)]">
-          <Sparkles className="size-5 text-cream" strokeWidth={2.25} />
-        </span>
-        Sparr
-      </Link>
-      <div className="relative w-full max-w-md">{children}</div>
-      <p className="relative text-center text-xs font-medium text-text-secondary">
-        Your career suite for the job hunt. Rule-based, private, yours to export or delete.
-      </p>
+    <div className="mk grid min-h-svh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+      <div className="flex flex-col px-6 py-8 sm:px-12 lg:px-16">
+        <Logo />
+        <div className="flex flex-1 items-center">
+          <div className="mx-auto w-full max-w-[400px] py-12">{children}</div>
+        </div>
+        <p className="text-[12.5px] leading-relaxed text-fg-3">
+          Rule-based and private. Export or delete your data any time.
+        </p>
+      </div>
+
+      <aside className="relative hidden overflow-hidden bg-night text-white lg:flex lg:flex-col lg:justify-center lg:px-14">
+        <div
+          aria-hidden
+          className="absolute -right-24 -top-24 h-[520px] w-[520px] rounded-full opacity-50 blur-3xl"
+          style={{ background: "radial-gradient(closest-side, #5b3df5, transparent)" }}
+        />
+        <div aria-hidden className="mk-noise absolute inset-0 opacity-[0.07] mix-blend-overlay" />
+        <div className="relative">
+          <h2 className="max-w-[460px] text-balance text-[38px] font-semibold leading-[1.06] tracking-[-0.04em]">
+            Your whole job search, <span className="serif italic text-[#c9bcff]">connected.</span>
+          </h2>
+          <ul className="mt-7 space-y-3.5 text-[15.5px] text-white/70">
+            {[
+              "A career plan with a score you can audit",
+              "38 résumé and CV styles, six export formats",
+              "Mock interviews scored on a readable rubric",
+              "One pipeline for every application",
+            ].map((t) => (
+              <li key={t} className="flex items-center gap-3">
+                <span className="flex size-5 items-center justify-center rounded-full bg-white/10 text-[#c9bcff]">
+                  <Check className="size-3" strokeWidth={3} />
+                </span>
+                {t}
+              </li>
+            ))}
+          </ul>
+          <div className="mt-12 w-[135%]">
+            <ScaledStage width={SCREEN_W} height={SCREEN_H}>
+              <PlanScreen />
+            </ScaledStage>
+          </div>
+        </div>
+      </aside>
     </div>
   );
 }
