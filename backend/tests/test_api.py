@@ -275,3 +275,42 @@ def test_rate_limiter_window_slides():
     assert rl.allow("a", now=0) and rl.allow("a", now=1)
     assert not rl.allow("a", now=2)
     assert rl.allow("a", now=11.5)
+
+
+def test_story_bank_crud_validation_and_isolation(client_for):
+    a = client_for(USER_A)
+    job = _job(a)
+    s = a.post("/api/stories", json={"title": "Report rebuild", "action": "I rewrote it in SQL.", "competencies": ["problem-solving", "problem-solving"], "application_id": job["id"]})
+    assert s.status_code == 201
+    story = s.json()
+    assert story["competencies"] == ["problem-solving"]
+    assert a.post("/api/stories", json={"title": "x", "competencies": ["charisma"]}).status_code == 422
+    assert a.post("/api/stories", json={"title": ""}).status_code == 422
+
+    upd = a.patch(f"/api/stories/{story['id']}", json={"result": "Now 40 minutes.\nUsed weekly."})
+    assert upd.status_code == 200 and upd.json()["result"] == "Now 40 minutes.\nUsed weekly."
+
+    # B can't see, edit, delete, or link to A's job or story.
+    b = client_for(USER_B)
+    assert b.get("/api/stories").json() == []
+    assert b.patch(f"/api/stories/{story['id']}", json={"title": "mine"}).status_code == 404
+    assert b.delete(f"/api/stories/{story['id']}").status_code == 404
+    assert b.post("/api/stories", json={"title": "t", "application_id": job["id"]}).status_code == 404
+    assert b.post("/api/practice-attempts", json={"question_id": "team-1", "question_text": "Q", "mode": "typed", "score": 50, "story_id": story["id"]}).status_code == 404
+
+    a = client_for(USER_A)
+    assert a.delete(f"/api/stories/{story['id']}").status_code == 204
+    assert a.get("/api/stories").json() == []
+
+
+def test_practice_attempts(client_for):
+    a = client_for(USER_A)
+    body = {"question_id": "team-1", "question_text": "Tell me about a team.", "competency": "teamwork", "mode": "spoken", "answer_text": "I did it.", "duration_seconds": 75, "score": 64, "metrics": {"wpm": 140}}
+    r = a.post("/api/practice-attempts", json=body)
+    assert r.status_code == 201
+    assert a.post("/api/practice-attempts", json={**body, "score": 101}).status_code == 422
+    assert a.post("/api/practice-attempts", json={**body, "mode": "sung"}).status_code == 422
+    assert a.post("/api/practice-attempts", json={**body, "metrics": {"x": "y" * 5000}}).status_code == 422
+    listed = a.get("/api/practice-attempts").json()
+    assert len(listed) == 1 and listed[0]["score"] == 64
+    assert a.delete(f"/api/practice-attempts/{listed[0]['id']}").status_code == 204

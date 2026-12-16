@@ -164,3 +164,34 @@ export type Agenda = {
 };
 
 export type SavedView = { id: string; name: string; query: string; created_at: string };
+
+// ── Interview lab (phase 5) ─────────────────────────────────────────────────
+
+export type StoryRow = {
+  id: string;
+  user_id: string;
+  application_id: string | null;
+  title: string;
+  situation: string;
+  task: string;
+  action: string;
+  result: string;
+  competencies: import("@/lib/interview/bank").CompetencyId[];
+  created_at: string;
+  updated_at: string;
+};
+
+export type PracticeAttempt = {
+  id: string;
+  application_id: string | null;
+  story_id: string | null;
+  question_id: string;
+  question_text: string;
+  competency: import("@/lib/interview/bank").CompetencyId | null;
+  mode: "typed" | "spoken";
+  answer_text: string;
+  duration_seconds: number | null;
+  score: number;
+  metrics: Record<string, unknown>;
+  created_at: string;
+};

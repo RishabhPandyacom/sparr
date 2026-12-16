@@ -241,3 +241,73 @@ class ViewCreate(BaseModel):
 
 class DeleteAccountRequest(BaseModel):
     confirm: Literal["DELETE MY ACCOUNT"]
+
+
+# ── Interview lab (phase 5) ─────────────────────────────────────────────────
+
+CompetencyId = Literal[
+    "motivation", "teamwork", "leadership", "conflict", "failure", "problem-solving",
+    "initiative", "communication", "prioritisation", "adaptability", "customer",
+]
+
+
+def _clean_multiline(v):
+    return _clean(v) if isinstance(v, str) else v
+
+
+class StoryCreate(BaseModel):
+    title: Annotated[str, Field(min_length=1, max_length=120)]
+    situation: Annotated[str, Field(max_length=2000)] = ""
+    task: Annotated[str, Field(max_length=2000)] = ""
+    action: Annotated[str, Field(max_length=4000)] = ""
+    result: Annotated[str, Field(max_length=2000)] = ""
+    competencies: Annotated[list[CompetencyId], Field(max_length=6)] = []
+    application_id: Annotated[str, Field(max_length=40)] | None = None
+
+    _strip = field_validator("title", "situation", "task", "action", "result", mode="before")(_clean_multiline)
+
+    @field_validator("competencies")
+    @classmethod
+    def _dedupe(cls, v):
+        return list(dict.fromkeys(v))
+
+
+class StoryUpdate(BaseModel):
+    title: Annotated[str, Field(min_length=1, max_length=120)] | None = None
+    situation: Annotated[str, Field(max_length=2000)] | None = None
+    task: Annotated[str, Field(max_length=2000)] | None = None
+    action: Annotated[str, Field(max_length=4000)] | None = None
+    result: Annotated[str, Field(max_length=2000)] | None = None
+    competencies: Annotated[list[CompetencyId], Field(max_length=6)] | None = None
+    application_id: Annotated[str, Field(max_length=40)] | None = None
+
+    _strip = field_validator("title", "situation", "task", "action", "result", mode="before")(_clean_multiline)
+
+    @field_validator("competencies")
+    @classmethod
+    def _dedupe(cls, v):
+        return list(dict.fromkeys(v)) if v is not None else v
+
+
+class AttemptCreate(BaseModel):
+    question_id: Annotated[str, Field(min_length=1, max_length=60)]
+    question_text: Annotated[str, Field(min_length=1, max_length=400)]
+    competency: CompetencyId | None = None
+    mode: Literal["typed", "spoken"]
+    answer_text: Annotated[str, Field(max_length=8000)] = ""
+    duration_seconds: Annotated[int, Field(ge=0, le=1800)] | None = None
+    score: Annotated[int, Field(ge=0, le=100)]
+    metrics: dict = {}
+    application_id: Annotated[str, Field(max_length=40)] | None = None
+    story_id: Annotated[str, Field(max_length=40)] | None = None
+
+    _strip = field_validator("answer_text", "question_text", mode="before")(_clean_multiline)
+
+    @field_validator("metrics")
+    @classmethod
+    def _small(cls, v):
+        import json
+
+        if len(json.dumps(v)) > 4000:
+            raise ValueError("Metrics are too large.")
+        return v

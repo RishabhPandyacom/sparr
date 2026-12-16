@@ -48,6 +48,8 @@ const DEFAULTS = {
   },
   application_events: { body: null, meta: {} },
   application_tasks: { application_id: null, due_on: null, done_at: null },
+  stories: { application_id: null, situation: "", task: "", action: "", result: "", competencies: [] },
+  practice_attempts: { application_id: null, story_id: null, competency: null, duration_seconds: null, metrics: {} },
   user_subscriptions: { status: "active" },
 };
 

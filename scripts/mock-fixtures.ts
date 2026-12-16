@@ -142,6 +142,36 @@ const fixtures = {
     { user_id: "$USER", application_id: null, title: "Ask Priya for a LinkedIn recommendation", created_at: days(1) },
   ],
   application_views: [{ user_id: "$USER", name: "High priority", query: "view=table&priority=3", created_at: days(3) }],
+  stories: [
+    {
+      id: id(60), user_id: "$USER", title: "Automating the weekly stock report", competencies: ["problem-solving", "initiative"],
+      situation: "During my internship at Kite Analytics, the operations team's weekly stock report was built by hand every Monday and took most of a day.",
+      task: "Nobody had asked me to fix it, but I was the one producing it, and errors were slipping into the Monday meeting.",
+      action: "I mapped each step of the spreadsheet, then I rewrote the joins and calculations in SQL and scheduled the query. I ran the new version beside the old one for three weeks and checked every total matched before switching over.",
+      result: "The report went from about six hours to 40 minutes, and the operations lead now uses it in her Monday meeting. I learned to prove a change against history before anyone relies on it.",
+      updated_at: days(2), created_at: days(9),
+    },
+    {
+      id: id(61), user_id: "$USER", application_id: id(44), title: "Disagreeing with my capstone supervisor", competencies: ["conflict", "communication"],
+      situation: "In my final-year capstone, our supervisor wanted us to drop the customer survey and use only sales data.",
+      task: "I was responsible for the analysis plan and thought we'd miss why customers were leaving.",
+      action: "I asked for ten minutes at our next meeting, laid out what each option could and couldn't tell us, and proposed a two-week pilot of the survey with a clear stop point.",
+      result: "[What happened after the pilot? Add the real outcome and what you learned.]",
+      updated_at: days(4), created_at: days(6),
+    },
+    {
+      id: id(62), user_id: "$USER", title: "Training new staff at the bookshop", competencies: ["teamwork"],
+      situation: "[Where were you, and what was going on?]",
+      task: "[What were you responsible for?]",
+      action: "I trained 4 new staff on the point-of-sale system. [Add the steps you took.]",
+      result: "[What changed because of it?]",
+      updated_at: days(10), created_at: days(10),
+    },
+  ],
+  practice_attempts: [
+    { user_id: "$USER", question_id: "prob-1", question_text: "Tell me about a complex problem you solved. How did you approach it?", competency: "problem-solving", mode: "typed", answer_text: "", score: 58, metrics: { words: 96 }, created_at: days(3) },
+    { user_id: "$USER", question_id: "prob-1", question_text: "Tell me about a complex problem you solved. How did you approach it?", competency: "problem-solving", mode: "spoken", answer_text: "", duration_seconds: 84, score: 74, metrics: { words: 190, wpm: 136 }, created_at: days(1) },
+  ],
 };
 
 process.stdout.write(JSON.stringify(fixtures));
