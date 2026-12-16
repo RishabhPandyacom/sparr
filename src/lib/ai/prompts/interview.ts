@@ -4,6 +4,8 @@ export type InterviewContext = {
   topic?: string;
   difficulty?: string;
   role?: string;
+  /** Session id: keeps the offline interviewer's choices stable for a session. */
+  seed?: string;
 };
 
 /** Next conversational interview question, given the transcript so far. */
@@ -24,7 +26,7 @@ export function buildNextQuestionPrompt(
       : [{ role: "user", content: "Let's begin the interview." }],
     maxTokens: 300,
     mockHint: "interview_question",
-    mockContext: { topic: ctx.topic },
+    mockContext: { topic: ctx.topic, difficulty: ctx.difficulty, seed: ctx.seed },
   };
 }
 
@@ -48,7 +50,7 @@ export function buildFeedbackPrompt(
     ],
     maxTokens: 700,
     mockHint: "interview_feedback",
-    mockContext: { topic: ctx.topic },
+    mockContext: { topic: ctx.topic, turns: JSON.stringify(toTurns(transcript)) },
   };
 }
 
@@ -102,7 +104,7 @@ export function buildMcqPrompt(
       },
     },
     mockHint: "mcq_questions",
-    mockContext: { topic: ctx.topic },
+    mockContext: { topic: ctx.topic, difficulty: ctx.difficulty, seed: ctx.seed, count: String(count) },
   };
 }
 
@@ -112,6 +114,16 @@ export type CodeReview = {
   ai_strengths: string[];
   ai_issues: string[];
 };
+
+/** Pairs interviewer lines with the answers that followed them. */
+export function toTurns(transcript: AiMessage[]): { question: string; answer?: string }[] {
+  const turns: { question: string; answer?: string }[] = [];
+  for (const m of transcript) {
+    if (m.role === "assistant") turns.push({ question: m.content });
+    else if (m.role === "user" && turns.length) turns[turns.length - 1].answer = m.content;
+  }
+  return turns;
+}
 
 /** Reviews a code submission (AI-review-only; no execution). */
 export function buildCodeReviewPrompt(args: {

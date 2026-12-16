@@ -14,9 +14,10 @@ import {
   type McqQuestion,
 } from "@/lib/ai/prompts/interview";
 import { pickCodingChallenge } from "./questionBank";
+import { analyzeAnswer } from "./answer";
+import { CHAT_TURNS, chatReport, identifyQuestion } from "./interviewer";
 import { createNotification } from "@/lib/notifications/service";
 
-const CHAT_TURNS = 5;
 const MCQ_COUNT = 5;
 
 /** Consumes one interview credit for the user's current period (best-effort). */
@@ -81,7 +82,7 @@ export async function startInterview(formData: FormData) {
 
   if (mode === "mcq") {
     const { questions } = await ai.generateStructured<{ questions: McqQuestion[] }>(
-      buildMcqPrompt({ topic: topic ?? undefined, difficulty }, MCQ_COUNT),
+      buildMcqPrompt({ topic: topic ?? undefined, difficulty, seed: sessionId }, MCQ_COUNT),
     );
     await supabase.from("interview_questions").insert(
       questions.map((q, i) => ({
@@ -116,7 +117,7 @@ export async function startInterview(formData: FormData) {
   } else {
     // chat: generate the first question
     const first = await ai.generateText(
-      buildNextQuestionPrompt({ topic: topic ?? undefined, difficulty }, []),
+      buildNextQuestionPrompt({ topic: topic ?? undefined, difficulty, seed: sessionId }, []),
     );
     await supabase.from("interview_questions").insert({
       session_id: sessionId,
@@ -127,7 +128,7 @@ export async function startInterview(formData: FormData) {
     });
     await supabase
       .from("interview_sessions")
-      .update({ max_score: CHAT_TURNS })
+      .update({ max_score: 100 })
       .eq("id", sessionId);
   }
 
@@ -159,10 +160,24 @@ export async function answerChat(
     .single();
   if (!session) return { done: false, error: "Session not found" };
 
+  // Score the answer on its own now; the final report re-scores it with any
+  // follow-up answers folded in.
+  const { data: asked } = await supabase
+    .from("interview_questions")
+    .select("prompt")
+    .eq("id", questionId)
+    .eq("session_id", sessionId)
+    .maybeSingle();
+  if (!asked) return { done: false, error: "Question not found" };
+  const bankQuestion = identifyQuestion(asked.prompt);
+  const report = bankQuestion ? analyzeAnswer(answer, { question: bankQuestion }) : null;
+
   await supabase.from("interview_answers").insert({
     question_id: questionId,
     session_id: sessionId,
     answer_text: answer,
+    score: report?.score ?? null,
+    ai_feedback: report?.focus ?? null,
   });
 
   const { data: questions } = await supabase
@@ -192,7 +207,7 @@ export async function answerChat(
   const ai = getAiProvider();
   const next = await ai.generateText(
     buildNextQuestionPrompt(
-      { topic: session.topic ?? undefined, difficulty: session.difficulty ?? undefined },
+      { topic: session.topic ?? undefined, difficulty: session.difficulty ?? undefined, seed: sessionId },
       transcript,
     ),
   );
@@ -240,19 +255,31 @@ export async function finishChat(sessionId: string) {
   const answerByQ = new Map((answers ?? []).map((a) => [a.question_id, a.answer_text]));
 
   const transcript: AiMessage[] = [];
-  let answered = 0;
   for (const q of questions ?? []) {
     transcript.push({ role: "assistant", content: q.prompt });
     const a = answerByQ.get(q.id);
-    if (a) {
-      transcript.push({ role: "user", content: a });
-      if (a.trim().length > 10) answered += 1;
-    }
+    if (a) transcript.push({ role: "user", content: a });
   }
 
   const ai = getAiProvider();
   const feedback = await ai.generateText(
     buildFeedbackPrompt({ topic: session.topic ?? undefined }, transcript),
+  );
+
+  // The score is always the published rubric's, whichever provider wrote the words.
+  const report = chatReport(
+    (questions ?? []).map((q) => ({ question: q.prompt, answer: answerByQ.get(q.id) ?? null, ref: q.id })),
+  );
+  await Promise.all(
+    report.items
+      .filter((i) => i.ref && i.answer)
+      .map((i) =>
+        supabase
+          .from("interview_answers")
+          .update({ score: i.report.score, ai_feedback: i.report.focus })
+          .eq("session_id", sessionId)
+          .eq("question_id", i.ref!),
+      ),
   );
 
   await supabase
@@ -261,14 +288,15 @@ export async function finishChat(sessionId: string) {
       status: "completed",
       completed_at: new Date().toISOString(),
       summary_feedback: feedback.content,
-      total_score: answered,
+      total_score: report.score,
+      max_score: 100,
     })
     .eq("id", sessionId);
 
   await createNotification(user.id, {
     type: "interview",
     title: "Interview feedback ready",
-    body: "Your behavioral interview has been scored.",
+    body: `Your practice interview scored ${report.score} out of 100.`,
     link: `/dashboard/interviews/${sessionId}/results`,
   });
 
