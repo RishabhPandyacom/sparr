@@ -54,8 +54,8 @@ export function PrivacyData({ consentVersion, consentAt }: { consentVersion: str
           <Download /> {exporting ? "Preparing…" : "Download my data (JSON)"}
         </Button>
       </div>
-      <div className="rounded-xl border-2 border-ink bg-pink-tint p-4">
-        <h3 className="flex items-center gap-2 font-display text-base font-extrabold text-pink-dark"><Trash2 className="size-4" /> Delete my account</h3>
+      <div className="rounded-xl border border-line bg-pink-tint p-4">
+        <h3 className="flex items-center gap-2 font-display text-base font-semibold text-pink-dark"><Trash2 className="size-4" /> Delete my account</h3>
         <p className="mt-1 text-sm text-pink-dark/90">
           This permanently erases your profile, career plans, applications and everything else we hold. It cannot be undone.
           Type <strong>{PHRASE}</strong> to confirm.

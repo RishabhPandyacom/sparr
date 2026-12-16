@@ -104,7 +104,7 @@ export function SalaryCalculator() {
                 <div className="relative h-2 rounded-full bg-muted">
                   <div className="absolute inset-y-0 left-[15%] right-[15%] rounded-full bg-primary/30" />
                   <div
-                    className="absolute top-1/2 size-3 -translate-y-1/2 rounded-full border-2 border-background bg-primary"
+                    className="absolute top-1/2 size-3 -translate-y-1/2 rounded-full border border-background bg-primary"
                     style={{
                       left: `${Math.min(95, Math.max(2, ((estimate.recommendedAsk - estimate.marketLow) / (estimate.marketHigh - estimate.marketLow)) * 100))}%`,
                     }}

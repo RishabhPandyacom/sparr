@@ -1,10 +1,18 @@
 import Link from "next/link";
-import { Sparkles, Bell, ShieldCheck } from "lucide-react";
+import { Bell } from "lucide-react";
 import { requireUser } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
-import { SidebarNav } from "@/components/layout/sidebar-nav";
+import { Logo } from "@/components/mk/logo";
+import { SidebarNav, type Usage } from "@/components/layout/sidebar-nav";
 import { MobileNav } from "@/components/layout/mobile-nav";
+import { AppFrame } from "@/components/layout/app-frame";
 import { UserMenu } from "@/components/layout/user-menu";
+import { NewMenu } from "@/components/layout/new-menu";
+import {
+  CommandPaletteProvider,
+  CommandTrigger,
+  type RecentDoc,
+} from "@/components/layout/command-palette";
 
 export default async function DashboardLayout({
   children,
@@ -13,72 +21,106 @@ export default async function DashboardLayout({
 }) {
   const user = await requireUser();
   const supabase = await createClient();
-  const [{ data: profile }, { count: unread }] = await Promise.all([
+  const [
+    { data: profile },
+    { count: unread },
+    { data: credits },
+    { data: sub },
+    { data: resumes },
+    { data: letters },
+  ] = await Promise.all([
     supabase.from("profiles").select("full_name").eq("id", user.id).single(),
     supabase
       .from("notifications")
       .select("id", { count: "exact", head: true })
       .eq("user_id", user.id)
       .eq("is_read", false),
+    supabase
+      .from("usage_credits")
+      .select("interviews_used, interviews_limit")
+      .eq("user_id", user.id)
+      .order("period_start", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    supabase
+      .from("user_subscriptions")
+      .select("subscription_plans(slug, name)")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    supabase
+      .from("resumes")
+      .select("id, title")
+      .eq("user_id", user.id)
+      .order("updated_at", { ascending: false })
+      .limit(6),
+    supabase
+      .from("cover_letters")
+      .select("id, title")
+      .eq("user_id", user.id)
+      .order("updated_at", { ascending: false })
+      .limit(4),
   ]);
 
-  return (
-    <div className="flex min-h-svh bg-cream-app">
-      {/* Sidebar */}
-      <aside className="fixed inset-y-0 left-0 hidden w-[258px] flex-col border-r-2 border-ink bg-ink py-5 md:flex">
-        <Link
-          href="/dashboard"
-          className="mb-8 flex items-center gap-3 px-6 font-display text-xl font-extrabold tracking-tight text-cream"
-        >
-          <span className="flex size-9 items-center justify-center rounded-xl border-2 border-cream bg-lime shadow-[3px_3px_0_var(--brand-purple)]">
-            <Sparkles className="size-4.5 text-ink" strokeWidth={2.25} />
-          </span>
-          Sparr
-        </Link>
-        <div className="flex-1 overflow-y-auto">
-          <SidebarNav />
-        </div>
-        <div className="mx-4 mt-4 rounded-2xl border border-cream/20 p-3.5 text-xs leading-relaxed text-cream/70">
-          <div className="mb-1 flex items-center gap-1.5 font-mono-label font-bold uppercase tracking-wider text-lime">
-            <ShieldCheck className="size-3.5" /> Rule-based
-          </div>
-          Every score and estimate shows its working. Nothing is sent to an
-          external AI model.
-        </div>
-      </aside>
+  const plan = sub?.subscription_plans as { slug?: string; name?: string } | null | undefined;
+  const usage: Usage | null = credits
+    ? {
+        planName: plan?.name ?? "Free",
+        planSlug: plan?.slug ?? "free",
+        interviewsUsed: credits.interviews_used,
+        interviewsLimit: credits.interviews_limit,
+      }
+    : null;
+  const recent: RecentDoc[] = [
+    ...(resumes ?? []).map((r) => ({ id: r.id, title: r.title, kind: "resume" as const })),
+    ...(letters ?? []).map((l) => ({ id: l.id, title: l.title, kind: "letter" as const })),
+  ];
+  const unreadCount = unread ?? 0;
 
-      {/* Main column.
-          `min-w-0` matters: without it this flex item's automatic minimum size
-          is its content width, so a wide child (the résumé studio, which is a
-          fixed 8.5in page between two rails) pushes the whole column past the
-          viewport and the right-hand rail ends up off-screen instead of the
-          canvas scrolling. */}
-      <div className="flex min-w-0 flex-1 flex-col md:pl-[258px]">
-        <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b-2 border-ink bg-cream-app/90 px-4 backdrop-blur sm:px-6">
-          <div className="flex items-center gap-3">
-            <MobileNav />
-            <span className="font-display text-lg font-extrabold md:hidden">
-              Sparr
-            </span>
-          </div>
-          <div className="ml-auto flex items-center gap-3">
-            <Link
-              href="/dashboard/notifications"
-              className="relative flex size-10 items-center justify-center rounded-xl border-2 border-ink bg-white shadow-[2px_2px_0_var(--brand-ink)] transition hover:-translate-y-px"
-              aria-label="Notifications"
-            >
-              <Bell className="size-4.5" />
-              {!!unread && unread > 0 && (
-                <span className="absolute -right-1.5 -top-1.5 flex min-w-5 items-center justify-center rounded-full border-2 border-ink bg-pink px-1 text-[10px] font-bold text-white">
-                  {unread > 9 ? "9+" : unread}
-                </span>
-              )}
-            </Link>
-            <UserMenu email={user.email ?? ""} fullName={profile?.full_name} />
-          </div>
-        </header>
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+  return (
+    <CommandPaletteProvider recent={recent}>
+      <div className="flex min-h-svh bg-paper text-fg">
+        <a
+          href="#app-main"
+          className="sr-only z-[60] rounded-lg bg-fg px-3 py-2 text-sm text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        >
+          Skip to content
+        </a>
+
+        <AppFrame
+          sidebar={
+            <aside className="fixed inset-y-0 left-0 hidden w-[248px] flex-col overflow-y-auto border-r border-line bg-[#f6f5f1] pt-4 pb-4 lg:flex">
+              <div className="mb-6 px-5">
+                <Logo href="/dashboard" />
+              </div>
+              <SidebarNav unread={unreadCount} usage={usage} />
+            </aside>
+          }
+          topbar={
+            <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-line bg-paper/85 px-4 backdrop-blur-md sm:px-6">
+              <MobileNav unread={unreadCount} usage={usage} />
+              <CommandTrigger className="ml-auto hidden w-full max-w-[340px] md:flex lg:ml-0" />
+              <div className="ml-auto flex items-center gap-2">
+                <NewMenu />
+                <Link
+                  href="/dashboard/notifications"
+                  className="relative flex size-9 items-center justify-center rounded-full text-fg-2 transition-colors hover:bg-fg/5 hover:text-fg"
+                  aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : "Notifications"}
+                >
+                  <Bell className="size-4.5" />
+                  {unreadCount > 0 && (
+                    <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-brand ring-2 ring-paper" />
+                  )}
+                </Link>
+                <UserMenu email={user.email ?? ""} fullName={profile?.full_name} />
+              </div>
+            </header>
+          }
+        >
+          {children}
+        </AppFrame>
       </div>
-    </div>
+    </CommandPaletteProvider>
   );
 }

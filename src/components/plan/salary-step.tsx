@@ -138,8 +138,8 @@ export function SalaryStep({ plan }: { plan: CareerPlan }) {
                   aria-checked={values.currency === c}
                   onClick={() => setValues((v) => ({ ...v, currency: c }))}
                   className={cn(
-                    "rounded-xl border-2 border-ink px-4 py-2 font-mono-label text-sm font-bold transition",
-                    values.currency === c ? "bg-purple text-cream shadow-[2px_2px_0_var(--brand-ink)]" : "bg-white hover:bg-surface",
+                    "rounded-xl border border-line px-4 py-2 font-mono-label text-sm font-bold transition",
+                    values.currency === c ? "bg-purple text-cream shadow-soft" : "bg-white hover:bg-surface",
                   )}
                 >
                   {c}
@@ -170,11 +170,11 @@ export function SalaryStep({ plan }: { plan: CareerPlan }) {
                 aria-checked={values.strategy === s.id}
                 onClick={() => setValues((v) => ({ ...v, strategy: s.id }))}
                 className={cn(
-                  "rounded-xl border-2 border-ink p-4 text-left transition",
-                  values.strategy === s.id ? "bg-lime shadow-[3px_3px_0_var(--brand-ink)]" : "bg-white hover:bg-surface",
+                  "rounded-xl border border-line p-4 text-left transition",
+                  values.strategy === s.id ? "bg-lime shadow-soft" : "bg-white hover:bg-surface",
                 )}
               >
-                <div className="font-display text-base font-extrabold">{s.title}</div>
+                <div className="font-display text-base font-semibold">{s.title}</div>
                 <div className="text-sm text-text-secondary">{s.blurb}</div>
               </button>
             ))}
@@ -193,13 +193,13 @@ export function SalaryStep({ plan }: { plan: CareerPlan }) {
       </div>
 
       <aside className="lg:sticky lg:top-24 lg:self-start">
-        <div className="rounded-2xl border-2 border-ink bg-cream p-5 shadow-[4px_4px_0_var(--brand-ink)]">
-          <h2 className="font-display text-lg font-extrabold">Live salary range</h2>
+        <div className="rounded-2xl border border-line bg-cream p-5 shadow-soft">
+          <h2 className="font-display text-lg font-semibold">Live salary range</h2>
           <p className="mt-1 text-xs text-text-secondary">Indicative baselines, with every multiplier shown.</p>
           {estimate && values.location.trim().length >= 2 ? (
             <div className="mt-4"><SalaryRange estimate={estimate} compact /></div>
           ) : (
-            <p className="mt-6 rounded-xl border-2 border-dashed border-ink/40 p-4 text-sm text-text-secondary">
+            <p className="mt-6 rounded-xl border border-dashed border-line-2 p-4 text-sm text-text-secondary">
               Enter a location to see the range.
             </p>
           )}

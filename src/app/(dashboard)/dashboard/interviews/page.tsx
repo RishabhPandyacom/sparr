@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { relativeTime } from "@/lib/today/insights";
 import {
   MessageSquare,
   ListChecks,
@@ -23,6 +24,7 @@ const modeMeta = {
 export default async function InterviewsPage() {
   const user = await requireUser();
   const supabase = await createClient();
+  const now = new Date();
   const { data: sessions } = await supabase
     .from("interview_sessions")
     .select("id, mode, status, topic, total_score, max_score, created_at")
@@ -44,7 +46,7 @@ export default async function InterviewsPage() {
       </PageHeader>
 
       {!sessions?.length ? (
-        <Card>
+        <Card className="py-0">
           <CardContent className="flex flex-col items-center gap-3 py-16 text-center">
             <div className="flex size-12 items-center justify-center rounded-full bg-muted">
               <MessageSquare className="size-6 text-muted-foreground" />
@@ -70,7 +72,7 @@ export default async function InterviewsPage() {
               ? `/dashboard/interviews/${s.id}/results`
               : `/dashboard/interviews/${s.id}/${s.mode}`;
             return (
-              <Card key={s.id}>
+              <Card key={s.id} className="py-0">
                 <CardContent className="flex items-center gap-4 py-4">
                   <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
                     <meta.icon className="size-5" />
@@ -95,7 +97,7 @@ export default async function InterviewsPage() {
                       {done && s.max_score
                         ? `Score: ${s.total_score ?? 0} / ${s.max_score} · `
                         : ""}
-                      {new Date(s.created_at).toLocaleDateString()}
+                      {relativeTime(s.created_at, now)}
                     </p>
                   </div>
                   <Button variant="outline" size="sm" asChild>

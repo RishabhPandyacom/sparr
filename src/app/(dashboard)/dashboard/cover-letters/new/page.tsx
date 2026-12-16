@@ -73,7 +73,7 @@ export default async function NewCoverLetterPage() {
           />
         </div>
 
-        <SubmitButton>
+        <SubmitButton inline className="w-full sm:w-auto">
           <Sparkles className="size-4" />
           Generate cover letter
         </SubmitButton>

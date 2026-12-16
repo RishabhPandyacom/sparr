@@ -92,7 +92,7 @@ export function InterviewSetup() {
         </div>
       </div>
 
-      <SubmitButton>Start interview</SubmitButton>
+      <SubmitButton inline className="w-full sm:w-auto sm:self-end">Start interview</SubmitButton>
     </form>
   );
 }

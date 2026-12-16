@@ -144,15 +144,15 @@ export function ResumeStep({ plan }: { plan: CareerPlan }) {
       </div>
 
       <aside className="lg:sticky lg:top-24 lg:self-start">
-        <div className="rounded-2xl border-2 border-ink bg-cream p-5 shadow-[4px_4px_0_var(--brand-ink)]">
-          <h2 className="font-display text-lg font-extrabold">Live readiness preview</h2>
+        <div className="rounded-2xl border border-line bg-cream p-5 shadow-soft">
+          <h2 className="font-display text-lg font-semibold">Live readiness preview</h2>
           <p className="mt-1 text-xs text-text-secondary">Updates as you type. Rule-based: every point is explained.</p>
           {preview && values.target_role.trim().length >= 2 ? (
             <>
               <div className="mt-4 flex items-center gap-4">
                 <ScoreRing score={preview.score} size={104} />
                 <div>
-                  <div className="font-display text-lg font-extrabold leading-tight">{preview.band}</div>
+                  <div className="font-display text-lg font-semibold leading-tight">{preview.band}</div>
                   <div className="text-xs text-text-secondary">{preview.role_family}</div>
                 </div>
               </div>
@@ -161,7 +161,7 @@ export function ResumeStep({ plan }: { plan: CareerPlan }) {
               </div>
             </>
           ) : (
-            <p className="mt-6 rounded-xl border-2 border-dashed border-ink/40 p-4 text-sm text-text-secondary">
+            <p className="mt-6 rounded-xl border border-dashed border-line-2 p-4 text-sm text-text-secondary">
               Enter a target role to see your score build up.
             </p>
           )}

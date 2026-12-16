@@ -1,12 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Bricolage_Grotesque,
-  Geist,
-  Geist_Mono,
-  Instrument_Serif,
-  Manrope,
-  Space_Mono,
-} from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { SITE } from "@/lib/site";
@@ -20,27 +13,6 @@ const instrument = Instrument_Serif({
   weight: "400",
   style: ["normal", "italic"],
   display: "swap",
-});
-
-/* Legacy faces still used by the dashboard until phase 2 migrates it.
-   `preload: false` keeps them off the critical path of public pages. */
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["400", "600", "700", "800"],
-  preload: false,
-});
-const manrope = Manrope({
-  variable: "--font-body",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  preload: false,
-});
-const spaceMono = Space_Mono({
-  variable: "--font-mono-label",
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -79,7 +51,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geist.variable} ${geistMono.variable} ${instrument.variable} ${bricolage.variable} ${manrope.variable} ${spaceMono.variable} h-full antialiased`}
+      className={`${geist.variable} ${geistMono.variable} ${instrument.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         {children}

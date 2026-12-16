@@ -1,5 +1,5 @@
 import {
-  LayoutDashboard,
+  Sun,
   FileText,
   Mail,
   MessageSquareCode,
@@ -10,6 +10,10 @@ import {
   Settings,
   Target,
   KanbanSquare,
+  Plus,
+  Wand2,
+  FileUp,
+  Mic,
   type LucideIcon,
 } from "lucide-react";
 
@@ -18,31 +22,59 @@ export type NavItem = {
   href: string;
   icon: LucideIcon;
   badge?: string;
+  /** Extra words the command palette matches on. */
+  keywords?: string;
 };
 
-export const navItems: NavItem[] = [
-  { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { title: "Career Plan", href: "/dashboard/career-plan", icon: Target },
-  { title: "Applications", href: "/dashboard/applications", icon: KanbanSquare },
-  { title: "Résumés & CVs", href: "/dashboard/resumes", icon: FileText },
-  { title: "Cover Letters", href: "/dashboard/cover-letters", icon: Mail },
+export type NavGroup = { label: string; items: NavItem[] };
+
+/** The sidebar, grouped the way a job search actually runs. */
+export const navGroups: NavGroup[] = [
   {
-    title: "Mock Interviews",
-    href: "/dashboard/interviews",
-    icon: MessageSquareCode,
+    label: "Workspace",
+    items: [
+      { title: "Today", href: "/dashboard", icon: Sun, keywords: "home dashboard overview" },
+      { title: "Career plan", href: "/dashboard/career-plan", icon: Target, keywords: "readiness plan goal" },
+      { title: "Applications", href: "/dashboard/applications", icon: KanbanSquare, keywords: "pipeline tracker jobs board kanban" },
+    ],
   },
   {
-    title: "Job Board",
-    href: "/dashboard/job-board",
-    icon: Briefcase,
-    badge: "Soon",
+    label: "Materials",
+    items: [
+      { title: "Résumés & CVs", href: "/dashboard/resumes", icon: FileText, keywords: "resume cv documents" },
+      { title: "Cover letters", href: "/dashboard/cover-letters", icon: Mail, keywords: "letter" },
+    ],
   },
   {
-    title: "Salary Negotiator",
-    href: "/dashboard/salary-negotiator",
-    icon: Calculator,
+    label: "Practice",
+    items: [
+      { title: "Mock interviews", href: "/dashboard/interviews", icon: MessageSquareCode, keywords: "interview practice coding mcq" },
+      { title: "Salary negotiator", href: "/dashboard/salary-negotiator", icon: Calculator, keywords: "offer pay compensation negotiate" },
+      { title: "Job board", href: "/dashboard/job-board", icon: Briefcase, badge: "Soon", keywords: "jobs listings" },
+    ],
   },
-  { title: "Notifications", href: "/dashboard/notifications", icon: Bell },
-  { title: "Billing", href: "/dashboard/billing", icon: CreditCard },
-  { title: "Settings", href: "/dashboard/settings", icon: Settings },
 ];
+
+/** Pinned to the bottom of the sidebar. */
+export const accountItems: NavItem[] = [
+  { title: "Notifications", href: "/dashboard/notifications", icon: Bell, keywords: "inbox alerts" },
+  { title: "Plan & billing", href: "/dashboard/billing", icon: CreditCard, keywords: "upgrade subscription pro premium" },
+  { title: "Settings", href: "/dashboard/settings", icon: Settings, keywords: "account profile privacy export delete" },
+];
+
+/** Flat list, kept for anything that only needs every destination. */
+export const navItems: NavItem[] = [...navGroups.flatMap((g) => g.items), ...accountItems];
+
+/** "Create" actions, shared by the ⌘K palette and the topbar's New menu. */
+export const createActions: NavItem[] = [
+  { title: "New résumé", href: "/dashboard/resumes/new", icon: Plus, keywords: "create resume cv template" },
+  { title: "Draft a résumé from a role", href: "/dashboard/resumes/generate", icon: Wand2, keywords: "generate starter draft" },
+  { title: "Import an existing résumé", href: "/dashboard/resumes/import", icon: FileUp, keywords: "paste upload parse" },
+  { title: "New cover letter", href: "/dashboard/cover-letters/new", icon: Mail, keywords: "create letter" },
+  { title: "Start a mock interview", href: "/dashboard/interviews/new", icon: Mic, keywords: "practice new interview" },
+  { title: "Log an application", href: "/dashboard/applications?new=1", icon: KanbanSquare, keywords: "add job track" },
+];
+
+export function isActive(href: string, pathname: string) {
+  return href === "/dashboard" ? pathname === "/dashboard" : pathname === href || pathname.startsWith(href + "/");
+}
