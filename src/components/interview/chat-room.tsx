@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { Loader2, Send, Sparkles } from "lucide-react";
+import { Flag, Loader2, Send, UserRound } from "lucide-react";
 import { answerChat, finishChat } from "@/lib/interview/actions";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -67,7 +67,7 @@ export function ChatRoom({
                 t.role === "ai" ? "bg-primary text-primary-foreground" : "bg-muted",
               )}
             >
-              {t.role === "ai" ? <Sparkles className="size-4" /> : "You"}
+              {t.role === "ai" ? <UserRound className="size-4" aria-label="Interviewer" /> : "You"}
             </div>
             <div
               className={cn(
@@ -84,7 +84,7 @@ export function ChatRoom({
         {sending && (
           <div className="flex gap-3">
             <div className="flex size-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
-              <Sparkles className="size-4" />
+              <UserRound className="size-4" aria-hidden />
             </div>
             <div className="rounded-2xl rounded-tl-sm bg-muted px-4 py-3">
               <Loader2 className="size-4 animate-spin text-muted-foreground" />
@@ -97,10 +97,10 @@ export function ChatRoom({
       {done ? (
         <div className="rounded-lg border bg-muted/40 p-4 text-center">
           <p className="mb-3 text-sm text-muted-foreground">
-            That&apos;s a wrap! Get your personalized feedback and score.
+            That&apos;s the last question. See your score and feedback on each answer.
           </p>
           <Button onClick={finish} disabled={finishing}>
-            {finishing ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
+            {finishing ? <Loader2 className="size-4 animate-spin" /> : <Flag className="size-4" />}
             Finish & get feedback
           </Button>
         </div>
@@ -120,7 +120,7 @@ export function ChatRoom({
             className="min-h-0 resize-none border-0 shadow-none focus-visible:ring-0"
             disabled={sending}
           />
-          <Button size="icon" onClick={send} disabled={sending || !input.trim()}>
+          <Button size="icon" onClick={send} disabled={sending || !input.trim()} aria-label="Send answer">
             <Send className="size-4" />
           </Button>
         </div>

@@ -152,8 +152,78 @@ try {
     expect(n >= 5, `job questions: ${n}`);
   });
 
+  // The demo user starts with the free allowance used up; reset it through the mock's REST API.
+  const resetAllowance = async () => {
+    const tok = await (await fetch("http://127.0.0.1:54321/auth/v1/token?grant_type=password", {
+      method: "POST", headers: { "content-type": "application/json", apikey: "mock" },
+      body: JSON.stringify({ email: "demo@sparr.test", password: "demo-password" }),
+    })).json();
+    const r = await fetch(`http://127.0.0.1:54321/rest/v1/usage_credits?user_id=eq.${tok.user.id}`, {
+      method: "PATCH", headers: { "content-type": "application/json", apikey: "mock", authorization: `Bearer ${tok.access_token}` },
+      body: JSON.stringify({ interviews_used: 0 }),
+    });
+    expect(r.ok, `reset allowance: ${r.status}`);
+  };
+  const start = async (mode, topic) => {
+    await page.goto(`${BASE}/dashboard/interviews/new`);
+    await hydrated();
+    await page.getByRole("button", { name: mode }).click();
+    await page.fill("#topic", topic);
+    await Promise.all([page.waitForURL(/\/interviews\/[^/]+\/(chat|mcq)/, { timeout: 15000 }), page.getByRole("button", { name: "Start interview" }).click()]);
+    await hydrated();
+  };
+
+  const resultPages = [];
+  await check("mock interview: bank questions, a follow-up on a thin answer, rubric results", async () => {
+    await resetAllowance();
+    await start(/Behavioral chat/, "Data analyst");
+    const bubbles = page.locator(".rounded-2xl.rounded-tl-sm").filter({ hasText: /\w/ });
+    const first = await bubbles.first().innerText();
+    expect(/5-question practice interview on Data analyst/.test(first), `opener: ${first}`);
+    const send = async (text) => {
+      const n = await bubbles.count();
+      await page.getByPlaceholder(/Type your answer/).fill(text);
+      await page.getByRole("button", { name: "Send answer" }).click();
+      await page.waitForFunction(
+        (n) => [...document.querySelectorAll(".rounded-2xl.rounded-tl-sm")].filter((e) => e.textContent.trim()).length > n || [...document.querySelectorAll("button")].some((b) => /See my results|Finish/.test(b.textContent ?? "")),
+        n,
+        { timeout: 10000 },
+      );
+    };
+    await send("I like data.");
+    const probe = await bubbles.last().innerText();
+    expect(/pick up|deeper|Before we move on|follow-up/i.test(probe), `expected a follow-up: ${probe}`);
+    for (let i = 0; i < 4; i++) await send(ANSWER);
+    await Promise.all([page.waitForURL(/\/results/, { timeout: 15000 }), page.getByRole("button", { name: /Finish/ }).click()]);
+    await hydrated();
+    resultPages.push(new URL(page.url()).pathname);
+    await page.getByText(/out of 100/).first().waitFor();
+    await page.getByRole("heading", { name: "Question by question" }).waitFor();
+    await page.getByText("Follow-up", { exact: true }).first().waitFor();
+    await page.getByRole("heading", { name: "What went well" }).waitFor();
+    const body = await page.locator("main").innerText();
+    expect(!/\bAI\b|LLM|Mock feedback/.test(body), "results mention AI/LLM/mock");
+  });
+
+  await check("MCQ round: topic bank, explanations on results", async () => {
+    await start(/MCQ round/, "SQL");
+    const groups = page.getByRole("radiogroup");
+    const n = await groups.count();
+    expect(n === 5, `mcq questions: ${n}`);
+    const prompts = await page.locator("p.font-medium").allInnerTexts();
+    expect(!prompts.some((p) => p.includes("[SQL]")), "canned prompt");
+    for (let i = 0; i < n; i++) await groups.nth(i).getByRole("radio").first().click();
+    await Promise.all([page.waitForURL(/\/results/, { timeout: 15000 }), page.getByRole("button", { name: "Submit answers" }).click()]);
+    await hydrated();
+    resultPages.push(new URL(page.url()).pathname);
+    await page.getByRole("heading", { name: "Answers" }).waitFor();
+    await page.getByText(/of 5 correct/).waitFor();
+    const explained = await page.locator("ol li p.text-fg-3").count();
+    expect(explained === 5, `explanations: ${explained}`);
+  });
+
   const axeSrc = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
-  const routes = ["/dashboard/stories", "/dashboard/practice", `/dashboard/practice?job=${id(40)}`];
+  const routes = ["/dashboard/stories", "/dashboard/practice", `/dashboard/practice?job=${id(40)}`, ...resultPages];
   await check("axe: no violations", async () => {
     for (const r of routes) {
       await page.goto(BASE + r);
