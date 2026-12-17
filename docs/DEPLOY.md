@@ -39,7 +39,7 @@ back into a plain one; delete and re-add it instead.
 
 Fresh project: run `supabase/migrations/*.sql` in filename order, then
 `supabase/seed.sql`. Existing project: run only the migrations it lacks.
-`0001` and `0002` are not re-runnable; `0003` and later are. Check what a
+`0001` and `0002` are not re-runnable. `0003`, `0004_waitlist_profile_fields` and `0006` to `0009` were re-run twice on a copy of a live project without errors; `0004_resume_studio` and `0005` were not tested that way. Check what a
 project has with:
 
 ```sql
