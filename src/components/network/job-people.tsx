@@ -128,9 +128,9 @@ export function PeoplePanel({
 
       <div className="mt-3 space-y-2 border-t border-line pt-3">
         {available.length > 0 && (
-          <div className="flex gap-2">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
             <label htmlFor="people-pick" className="sr-only">Add someone from your network</label>
-            <select id="people-pick" value={pick} onChange={(e) => setPick(e.target.value)} className={cn(inputCls, "h-8 min-w-0 flex-1 text-[13px]")}>
+            <select id="people-pick" value={pick} onChange={(e) => setPick(e.target.value)} className={cn(inputCls, "col-span-2 h-8 text-[13px]")}>
               <option value="">Add from your network…</option>
               {available.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -139,7 +139,7 @@ export function PeoplePanel({
               ))}
             </select>
             <label htmlFor="people-role" className="sr-only">Their part in this job</label>
-            <select id="people-role" value={role} onChange={(e) => setRole(e.target.value as LinkRole)} className={cn(inputCls, "h-8 w-[118px] text-[13px]")}>
+            <select id="people-role" value={role} onChange={(e) => setRole(e.target.value as LinkRole)} className={cn(inputCls, "h-8 text-[13px]")}>
               {LINK_ROLES.map((r) => (
                 <option key={r.value} value={r.value}>{r.label}</option>
               ))}

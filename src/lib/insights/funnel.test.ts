@@ -135,3 +135,18 @@ describe("weeklyReview", () => {
     expect(r.next.length).toBe(1);
   });
 });
+
+describe("review wording", () => {
+  it("never doubles a full stop after a company name, and only says 'up' when it is", () => {
+    const r = weeklyReview({
+      apps: [
+        app("1", { applied_on: "2026-12-12", company: "Tidewater Co.", status: "interviewing" }),
+        app("2", { applied_on: "2026-12-05" }),
+      ],
+      events: [move("1", "applied", "interviewing", "2026-12-14")],
+      today: TODAY,
+    });
+    expect(r.wins.join(" ")).not.toContain("..");
+    expect(r.wins.join(" ")).toContain("1 application sent, as many as last week.");
+  });
+});

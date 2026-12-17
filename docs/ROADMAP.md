@@ -25,7 +25,7 @@ Rules for every phase:
 | **3. Job workspace** | Jobs as records (work mode, pay, deadline, priority, tags, source, linked résumé and cover letter); board, table and calendar views over one URL-driven filter; saved views; paste-a-posting capture; per-job page with keyword fit, interview rounds, tasks, notes and an automatic activity log; Today agenda and tasks; jobs in `⌘K`. Reminders by email move to phase 7 | **done** |
 | **4. Tailor engine & free tools** | One-click tailored résumé copies per job (bullets and skills reordered, headline set, only confirmed skills added); cover letters drafted from the user's own résumé lines; ATS readability check; one salary engine for the app and the web; public `/tools` (ATS checker, keyword finder, salary calculator, cover-letter generator) with FAQ and structured data | **done** |
 | **5. Interview lab** | STAR story bank with coverage and résumé drafts; practice room (typed or spoken, recorded and measured in the browser, rubric feedback, follow-ups, history); a rule-based interviewer for chat rounds; a multiple-choice bank with explanations; coding rounds whose tests run in the browser in JavaScript or Python; a prep pack on every job page | **done** |
-| **6. Network, offers, insight** | Contacts and referral CRM with follow-up cadence, offer comparison, funnel analytics, auto-written weekly review | planned |
+| **6. Network, offers, insight** | Network CRM (people, conversation log, warmth, per-relationship follow-up cadence, outreach drafts, people on each job); offer comparison (per-year and first-year value, your own 1–5 ratings and weights); insights (funnel, rates, sources, eight-week activity, stalled jobs) and a weekly review written from counts; Today cards for both | **done** |
 | **7. Campus & platform** | Cohort admin and placement reports, Stripe billing, calendar feed, email reminders, onboarding, referrals, public profile | planned |
 
 ## Decisions already made
@@ -115,12 +115,34 @@ Rules for every phase:
   bullets with a number; the bullet becomes the action, and every other part
   is a `[prompt]`.
 
+- **Follow-ups come from what was logged (phase 6).** A contact is due when
+  the last conversation plus their cadence has passed (recruiter 7 days,
+  referrer 14, mentor 45, and so on, each overridable), or on a date the user
+  set. A note is not a conversation. Logging one on or after a set date clears
+  it. Warmth is recency, and a reply counts for more than a message sent.
+- **Offers are compared on the user's numbers only.** Per-year value is base +
+  bonus + equity ÷ vesting years + benefits; first-year adds one-offs. No tax,
+  cost-of-living or exchange rates are assumed, so money is only compared
+  within a currency. Pay is scored relative to the best offer; every other
+  factor is the user's own 1–5 rating, and an unrated factor is left out
+  rather than counted as zero. Weights are a preference and stay on the device.
+- **Insights withhold small numbers.** Rates appear from five applications (per
+  source too); below that the screen says "too few". The funnel credits stages
+  a job passed through before a rejection. The weekly review is written from
+  counts (the last seven days against the seven before), never from a model,
+  and never compares the user with anyone else.
+- **Adding an offer to a job moves the job to Offer**, with a status event, so
+  the board and the funnel never disagree with the offers page.
+
 ## Known gaps (not hidden, not yet fixed)
 
-- Migrations `0006_job_workspace.sql` and `0007_interview_lab.sql` are
-  verified by the API tests and the mock harness, not yet by `npm run db:reset`
-  against real Postgres (no Docker in the build environment). Run them before
-  deploying; the story bank and practice history need 0007.
+- Migrations `0006_job_workspace.sql`, `0007_interview_lab.sql` and
+  `0008_network_offers.sql` are verified by the API tests and the mock harness,
+  not yet by `npm run db:reset` against real Postgres (no Docker in the build
+  environment). Run them before deploying; the story bank and practice history
+  need 0007, the network, offers and insights need 0008.
+- Contacts are entered by hand. There is no import from email, LinkedIn or a
+  CSV yet, and outreach drafts are copied or opened in the mail app, not sent.
 - Coding test outcomes are self-reported by the browser (see above), and the
   hidden tests ship to the page because the browser must run them.
 - Spoken answers are scored on the transcript or typed gist; the recording

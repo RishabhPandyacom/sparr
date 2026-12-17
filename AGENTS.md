@@ -346,6 +346,32 @@ app uses; it does **not** enforce RLS, so it is no substitute for a real
 
 ---
 
+## 6g. Network, offers, insight (phase 6)
+
+- Engines (pure, tested): `src/lib/network/contacts.ts` (cadence per
+  relationship, `nextFollowUp`, `warmth`, `awaitingReply`, `dueFollowUps`,
+  `networkSummary`, outreach `draftMessage` with `[prompts]`),
+  `src/lib/offers/compare.ts` (`money`, `compareOffers`, `observations`; no
+  tax, cost-of-living or currency conversion, ever) and
+  `src/lib/insights/funnel.ts` (`journey`, `funnel`, `bySource`, `stalled`,
+  `weeklyActivity`, `weeklyReview`; rates withheld below `MIN_SAMPLE`).
+- Data: `0008_network_offers.sql` adds `contacts`, `contact_touches`,
+  `application_contacts` and `offers`. API: `backend/app/routers/network.py`
+  (`/api/contacts`, `/api/applications/{id}/contacts`) and `offers.py`
+  (`/api/offers`, and `/api/insights`, which returns trimmed rows only; the
+  maths runs in the app). Every link goes through `_own_contact` /
+  `_own_application` first.
+- Screens: `/dashboard/network` (`src/components/network/`), `/dashboard/offers`
+  (`src/components/offers/`), `/dashboard/insights`
+  (`src/components/insights/`); People and Offer panels on the job page; Keep
+  in touch and This week cards on Today (`src/components/today/this-week.tsx`).
+- `node scripts/check-phase6.mjs` drives all of it against a fresh harness.
+- An `sr-only` element inside an `overflow-x-auto` box escapes the clipping
+  unless the box is `relative`, and an `sr-only` `<table>` ignores its 1px
+  width: wrap it in an `sr-only` div. Both caused 390px overflow here.
+
+---
+
 ## 7. Current state
 
 Feature-complete MVP. Auth, résumé/CV studio, cover letters, mock interviews
