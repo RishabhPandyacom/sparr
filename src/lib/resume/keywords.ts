@@ -48,6 +48,15 @@ const STOPWORDS = new Set([
   "build","building","drive","driving","own","ownership","partner","partnering","stakeholders","cross",
   "functional","functionally","collaborate","collaborating","communication","communicate","written","verbal",
   "please","offer","offers","benefits","salary","equal","opportunity","employer","diversity","inclusive",
+  // short function words and contraction tails ("you'll" → "ll")
+  "a","an","as","at","be","by","do","if","in","is","it","of","on","or","so","to","up","us","we","ll","re","ve",
+  "may","per","via","who","why","yet","too","both","just","over","under","after","before","then","them","those",
+  // filler that says nothing about a skill
+  "accurate","timely","attention","detail","details","confidence","confident","maintain","maintaining","clear",
+  "related","relevant","field","fields","degree","similar","equivalent","minimum","various","key","high","quality",
+  "hybrid","remote","onsite","office","super","superannuation","package","per annum","annum","full-time","part-time","permanent","contract","based","location",
+  // verbs and nouns that describe the ad, not the job
+  "write","writes","every","everyday","daily","week","weeks","month","months","posting","sample","fictional","findings","insights","present","presenting",
 ]);
 
 /**
@@ -229,4 +238,9 @@ export function guessRoleFromJd(jd: string): string | null {
     if (m?.[1] && m[1].trim().length > 3 && m[1].trim().length < 60) return m[1].trim();
   }
   return null;
+}
+
+/** True when `text` mentions `term` the way the matcher counts it (case, plurals, -ing/-ed). */
+export function mentions(text: string, term: string): boolean {
+  return containsTerm(normalize(text), term);
 }

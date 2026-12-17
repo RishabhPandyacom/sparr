@@ -155,9 +155,9 @@ function Stat({
       <p
         className={cn(
           "text-lg font-semibold tabular-nums leading-tight",
-          tone === "good" && "text-emerald-600 dark:text-emerald-400",
-          tone === "warn" && "text-amber-600 dark:text-amber-400",
-          tone === "bad" && "text-rose-600 dark:text-rose-400",
+          tone === "good" && "text-[#1a7f4b]",
+          tone === "warn" && "text-[#9a5b00]",
+          tone === "bad" && "text-[#b4233c]",
         )}
       >
         {value}

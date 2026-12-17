@@ -14,7 +14,7 @@ export default async function BillingSuccessPage({
 
   return (
     <div className="mx-auto max-w-md">
-      <Card>
+      <Card className="py-0">
         <CardContent className="flex flex-col items-center gap-4 py-12 text-center">
           <CheckCircle2 className="size-14 text-emerald-500" />
           <div>

@@ -7,12 +7,13 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-body);
-  --font-mono: var(--font-mono-label);
-  --font-heading: var(--font-display);
-  --font-display: var(--font-display);
-  --font-body: var(--font-body);
-  --font-mono-label: var(--font-mono-label);
+  --font-sans: var(--font-geist);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-geist);
+  /* Legacy utility names (font-display / font-body / font-mono-label) map onto v2 type. */
+  --font-display: var(--font-geist);
+  --font-body: var(--font-geist);
+  --font-mono-label: var(--font-geist);
 
   /* Brand tokens — Sparr neobrutalist system (design/gen-z-landing) */
   --color-ink: var(--brand-ink);
@@ -65,6 +66,33 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+
+  /* ---- Sparr design system v2 (paper / ink / one accent) -------------------
+     Used by marketing + auth now; the dashboard migrates in phase 2. */
+  --color-paper: #fbfaf8;
+  --color-paper-2: #f4f2ed;
+  --color-line: #e8e4dc;
+  --color-line-2: #d8d3c8;
+  --color-fg: #171512;
+  --color-fg-2: #55504a;
+  --color-fg-3: #6e685f; /* ≥4.5:1 on paper, paper-2 and all pastel tints */
+  --color-night: #121110;
+  --color-night-2: #1b1917;
+  --color-brand: #5b3df5;
+  --color-brand-2: #4a2fd8;
+  --color-brand-soft: #eeeaff;
+  --color-peach: #ffe6d4;
+  --color-mint: #d9f2e2;
+  --color-sky: #dbe9ff;
+  --color-butter: #fff0bf;
+  --color-rose: #ffdfe8;
+  --color-lilac: #e9e2ff;
+  --font-ui: var(--font-geist);
+  --font-serif: var(--font-instrument);
+  --font-code: var(--font-geist-mono);
+  --shadow-soft: 0 1px 2px rgb(23 21 18 / 0.04), 0 8px 24px -8px rgb(23 21 18 / 0.1);
+  --shadow-lift: 0 2px 4px rgb(23 21 18 / 0.04), 0 24px 60px -16px rgb(23 21 18 / 0.18);
+  --shadow-window: 0 0 0 1px rgb(23 21 18 / 0.06), 0 2px 6px rgb(23 21 18 / 0.05), 0 40px 90px -30px rgb(23 21 18 / 0.35);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -75,62 +103,63 @@
 }
 
 :root {
-  /* Brand palette — exact hex from the approved design handoff (kept as hex,
-     not re-derived to OKLCH, so colors stay pixel-faithful to the mockups). */
-  --brand-ink: #14121c;
-  --brand-cream: #fff6ec;
-  --brand-cream-app: #f4ede3;
-  --brand-surface: #efe9e0;
-  --brand-border-muted: #e4dfd6;
-  --brand-border-muted-2: #d9d2c6;
-  --brand-purple: #6c3bff;
-  --brand-purple-dark: #4a22c4;
-  --brand-lime: #c8ff4d;
-  --brand-lime-ink: #3f5209;
-  --brand-pink: #ff3d8b;
-  --brand-pink-dark: #b3005c;
-  --brand-pink-tint: #ffe9f2;
-  --brand-cyan: #38d6ff;
-  --brand-amber: #ffb93d;
-  --brand-amber-dark: #a96500;
-  --brand-success: #1f6b33;
-  --brand-success-tint: #dfffd6;
-  --brand-text-secondary: #443f55;
-  --brand-text-muted: #5a5468;
-  --brand-text-muted-2: #8b839f;
+  /* Legacy brand names, re-pointed at design system v2. The neobrutalist hex
+     values live in git history (DESIGN.md); these names stay so utilities like
+     bg-surface or text-text-secondary keep working across the app. */
+  --brand-ink: #171512;
+  --brand-cream: #fbfaf8;
+  --brand-cream-app: #fbfaf8;
+  --brand-surface: #f4f2ed;
+  --brand-border-muted: #e8e4dc;
+  --brand-border-muted-2: #d8d3c8;
+  --brand-purple: #5b3df5;
+  --brand-purple-dark: #4a2fd8;
+  --brand-lime: #eeeaff;
+  --brand-lime-ink: #4a2fd8;
+  --brand-pink: #c62a40;
+  --brand-pink-dark: #a3123c;
+  --brand-pink-tint: #ffe4e8;
+  --brand-cyan: #dbe9ff;
+  --brand-amber: #e09a1a;
+  --brand-amber-dark: #8a5a00;
+  --brand-success: #1a7f4b;
+  --brand-success-tint: #dcf5e7;
+  --brand-text-secondary: #55504a;
+  --brand-text-muted: #6e685f;
+  --brand-text-muted-2: #6e685f;
 
-  --background: var(--brand-cream-app);
-  --foreground: var(--brand-ink);
+  --background: #fbfaf8;
+  --foreground: #171512;
   --card: #ffffff;
-  --card-foreground: var(--brand-ink);
+  --card-foreground: #171512;
   --popover: #ffffff;
-  --popover-foreground: var(--brand-ink);
-  --primary: var(--brand-purple);
+  --popover-foreground: #171512;
+  --primary: #5b3df5;
   --primary-foreground: #ffffff;
-  --secondary: var(--brand-surface);
-  --secondary-foreground: var(--brand-ink);
-  --muted: var(--brand-surface);
-  --muted-foreground: var(--brand-text-muted);
-  --accent: #ece3ff;
-  --accent-foreground: var(--brand-ink);
-  --destructive: #c4143c;
-  --border: var(--brand-ink);
-  --input: var(--brand-ink);
-  --ring: var(--brand-purple);
-  --chart-1: var(--brand-purple);
-  --chart-2: var(--brand-pink);
-  --chart-3: var(--brand-cyan);
-  --chart-4: var(--brand-amber);
-  --chart-5: var(--brand-lime);
-  --radius: 0.875rem;
-  --sidebar: var(--brand-ink);
-  --sidebar-foreground: #fff6ec;
-  --sidebar-primary: var(--brand-lime);
-  --sidebar-primary-foreground: var(--brand-ink);
-  --sidebar-accent: #2a2638;
-  --sidebar-accent-foreground: #fff6ec;
-  --sidebar-border: #2a2638;
-  --sidebar-ring: var(--brand-lime);
+  --secondary: #f4f2ed;
+  --secondary-foreground: #171512;
+  --muted: #f4f2ed;
+  --muted-foreground: #6e685f;
+  --accent: #f1eefe;
+  --accent-foreground: #171512;
+  --destructive: #d92d4b;
+  --border: #e8e4dc;
+  --input: #d8d3c8;
+  --ring: #5b3df5;
+  --chart-1: #5b3df5;
+  --chart-2: #e0663a;
+  --chart-3: #1f9d75;
+  --chart-4: #e09a1a;
+  --chart-5: #3b82f6;
+  --radius: 0.75rem;
+  --sidebar: #f7f6f3;
+  --sidebar-foreground: #171512;
+  --sidebar-primary: #5b3df5;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #efede8;
+  --sidebar-accent-foreground: #171512;
+  --sidebar-border: #e8e4dc;
+  --sidebar-ring: #5b3df5;
 }
 
 .dark {
@@ -240,12 +269,12 @@
 
 /* ---- Sparr signature surfaces ------------------------------------------- */
 .sticker {
-  border: 2px solid var(--brand-ink);
-  box-shadow: 4px 4px 0 var(--brand-ink);
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-soft);
 }
 .sticker-lg {
-  border: 2px solid var(--brand-ink);
-  box-shadow: 8px 8px 0 var(--brand-ink);
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-lift);
 }
 .mono-label {
   font-family: var(--font-mono-label), ui-monospace, monospace;
@@ -255,29 +284,143 @@
   font-weight: 700;
 }
 
-/* Animated beam around the plan card (reduced-motion safe). */
-@property --beam-angle {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
-@keyframes sparr-beam {
-  to {
-    --beam-angle: 360deg;
-  }
-}
+/* Plan hero card: a soft accent glow instead of the old animated rainbow beam. */
 .beam-card {
   position: relative;
-  border-radius: 1.5rem;
-  background:
-    linear-gradient(#fff, #fff) padding-box,
-    conic-gradient(from var(--beam-angle), var(--brand-purple), var(--brand-lime), var(--brand-pink), var(--brand-cyan), var(--brand-purple)) border-box;
-  border: 3px solid transparent;
-  animation: sparr-beam 6s linear infinite;
-  box-shadow: 8px 8px 0 var(--brand-ink);
+  border-radius: 1.25rem;
+  box-shadow: 0 0 0 1px rgb(91 61 245 / 0.18), 0 24px 60px -24px rgb(91 61 245 / 0.45);
+}
+
+/* ---- v2 marketing primitives -------------------------------------------- */
+html {
+  scroll-behavior: auto; /* Lenis owns smooth scrolling; native stays instant. */
+}
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.mk {
+  font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: "ss01", "cv11";
+  color: var(--color-fg);
+  background: var(--color-paper);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.mk ::selection {
+  background: var(--color-brand);
+  color: #fff;
+}
+.mk .serif {
+  font-family: var(--font-instrument), ui-serif, Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Entrance animation in CSS, not JS: content is visible without JavaScript and
+   the hero paints on first frame instead of waiting for hydration. */
+@keyframes mk-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.mk-rise {
+  animation: mk-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @media (prefers-reduced-motion: reduce) {
-  .beam-card {
+  .mk-rise {
     animation: none;
+  }
+}
+/* Overscroll / rubber-band area matches the marketing canvas. */
+html:has(.mk) body {
+  background: var(--color-paper);
+}
+
+/* Hairline grid texture behind the hero. */
+.mk-grid {
+  background-image:
+    linear-gradient(to right, rgb(23 21 18 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(23 21 18 / 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%);
+}
+.mk-noise {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.5'/></svg>");
+}
+
+/* FAQ accordion without JS: <details> with an animated chevron. */
+.mk details > summary {
+  list-style: none;
+}
+.mk details > summary::-webkit-details-marker {
+  display: none;
+}
+.mk details[open] .mk-chev {
+  transform: rotate(45deg);
+}
+
+@keyframes mk-shimmer {
+  to {
+    background-position: 200% center;
+  }
+}
+.mk-shimmer {
+  background-image: linear-gradient(100deg, var(--color-fg) 35%, var(--color-brand) 50%, var(--color-fg) 65%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: mk-shimmer 6s linear infinite;
+}
+@keyframes mk-marquee-x {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.mk-marquee {
+  animation: mk-marquee-x 45s linear infinite;
+}
+@keyframes mk-pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgb(91 61 245 / 0.35);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgb(91 61 245 / 0);
+  }
+}
+.mk-pulse {
+  animation: mk-pulse-ring 2.2s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-shimmer,
+  .mk-marquee,
+  .mk-pulse {
+    animation: none !important;
+  }
+  .mk-shimmer {
+    color: var(--color-fg);
+    background: none;
+  }
+}
+
+/* Reveal starts hidden in the server HTML. Under reduced motion the client may
+   never run the fade-in, so show the content regardless of hydration timing. */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

@@ -45,6 +45,8 @@ export async function signUp(
   const fullName = String(formData.get("fullName") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
+  // A referral code travels with the account; the app records it after sign-in.
+  const referral = String(formData.get("ref") ?? "").trim().toUpperCase();
 
   if (!email || !password) {
     return { error: "Email and password are required." };
@@ -67,6 +69,7 @@ export async function signUp(
       data: {
         full_name: fullName,
         privacy_consent_version: PRIVACY_NOTICE_VERSION,
+        ...(/^[A-Z0-9]{6,12}$/.test(referral) ? { referral_code: referral } : {}),
       },
     },
   });
@@ -81,7 +84,7 @@ export async function signUp(
   }
 
   revalidatePath("/", "layout");
-  redirect("/dashboard");
+  redirect("/dashboard/welcome");
 }
 
 /** Sign the current user out and return to the landing page. */
