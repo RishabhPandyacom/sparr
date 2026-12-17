@@ -6,6 +6,11 @@ import { signOut } from "@/lib/auth/actions";
 import { PageHeader } from "@/components/layout/page-header";
 import { ProfileForm } from "@/components/settings/profile-form";
 import { PrivacyData } from "@/components/settings/privacy-data";
+import { CalendarCard } from "@/components/settings/calendar-card";
+import { RemindersCard } from "@/components/settings/reminders-card";
+import { ReferralCard } from "@/components/settings/referral-card";
+import { apiServer } from "@/lib/api/server";
+import type { ReferralInfo, ReminderPrefs } from "@/lib/api/types";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -23,6 +28,12 @@ export default async function SettingsPage() {
     .select("full_name, headline, target_role, privacy_consent_at, privacy_consent_version")
     .eq("id", user.id)
     .single();
+
+  const [feed, prefs, referral] = await Promise.all([
+    apiServer<{ token: string | null }>("/api/calendar/feed"),
+    apiServer<ReminderPrefs>("/api/reminders/prefs"),
+    apiServer<ReferralInfo>("/api/referrals"),
+  ]);
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -43,6 +54,10 @@ export default async function SettingsPage() {
           />
         </CardContent>
       </Card>
+
+      {prefs && <RemindersCard initial={{ daily_digest: prefs.daily_digest, lead_days: prefs.lead_days, include_followups: prefs.include_followups }} />}
+      {feed && <CalendarCard initialToken={feed.token} />}
+      {referral && <ReferralCard info={referral} />}
 
       <Card>
         <CardHeader>

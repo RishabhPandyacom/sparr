@@ -12,7 +12,7 @@ import {
 import { requireUser } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
 import { apiServer } from "@/lib/api/server";
-import type { Agenda, Application, CareerPlan, InsightsData, Network } from "@/lib/api/types";
+import type { Agenda, Application, CareerPlan, CohortRow, InsightsData, Me, Network, ReminderPrefs } from "@/lib/api/types";
 import {
   PIPELINE,
   followUps,
@@ -25,6 +25,10 @@ import { NewPlanButton } from "@/components/plan/new-plan-button";
 import { Greeting, TodayDate } from "@/components/today/greeting";
 import { UpNext } from "@/components/today/up-next";
 import { KeepInTouch, ThisWeek } from "@/components/today/this-week";
+import { OnboardingCard } from "@/components/onboarding/onboarding-card";
+import { ReferralClaim } from "@/components/onboarding/referral-claim";
+import { DigestRunner } from "@/components/reminders/digest-runner";
+import { CohortSync } from "@/components/cohort/cohort-sync";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Today" };
@@ -46,6 +50,9 @@ export default async function TodayPage() {
     agenda,
     network,
     insights,
+    me,
+    prefs,
+    cohorts,
   ] = await Promise.all([
     supabase.from("profiles").select("full_name").eq("id", user.id).single(),
     supabase
@@ -78,6 +85,9 @@ export default async function TodayPage() {
     apiServer<Agenda>("/api/agenda"),
     apiServer<Network>("/api/contacts"),
     apiServer<InsightsData>("/api/insights"),
+    apiServer<Me>("/api/me"),
+    apiServer<ReminderPrefs>("/api/reminders/prefs"),
+    apiServer<CohortRow[]>("/api/cohorts"),
   ]);
 
   const now = new Date();
@@ -148,7 +158,12 @@ export default async function TodayPage() {
         </p>
       </header>
 
+      {prefs && <DigestRunner enabled={prefs.daily_digest} prefs={prefs} />}
+      <CohortSync active={!!cohorts?.some((c) => c.share_progress)} />
+      <ReferralClaim code={(user.user_metadata?.referral_code as string | undefined) ?? null} />
+
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        {me && !me.onboarded_at && <OnboardingCard className="lg:col-span-3" />}
         {agenda && (appList.length > 0 || agenda.tasks.length > 0) && <UpNext agenda={agenda} className="lg:col-span-3" />}
 
         {network && (appList.length > 0 || network.contacts.length > 0) && (
