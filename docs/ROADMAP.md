@@ -27,6 +27,7 @@ Rules for every phase:
 | **5. Interview lab** | STAR story bank with coverage and résumé drafts; practice room (typed or spoken, recorded and measured in the browser, rubric feedback, follow-ups, history); a rule-based interviewer for chat rounds; a multiple-choice bank with explanations; coding rounds whose tests run in the browser in JavaScript or Python; a prep pack on every job page | **done** |
 | **6. Network, offers, insight** | Network CRM (people, conversation log, warmth, per-relationship follow-up cadence, outreach drafts, people on each job); offer comparison (per-year and first-year value, your own 1–5 ratings and weights); insights (funnel, rates, sources, eight-week activity, stalled jobs) and a weekly review written from counts; Today cards for both | **done** |
 | **7. Campus & platform** | Cohorts with opt-in progress sharing and an admin placement report (CSV export); a private calendar feed (iCalendar); a daily digest from the agenda, network and offers; first-run onboarding; referral codes; an opt-in public profile at `/p/<slug>`. Stripe and email delivery are deferred (below) | **done** (Stripe and live email deferred) |
+| **8. Launch readiness** | The public site catches up with the product (a `/features` page covering everything that ships, a `/campus` page for course leads and careers teams); the privacy notice rewritten to match what the app actually stores and shares, with its version bumped; the home FAQ corrected; security headers on the web app and the API; calm error and 404 pages; internal links, sitemap and structured data checked | **done** |
 
 ## Decisions already made
 
@@ -163,7 +164,32 @@ Rules for every phase:
   billing provider stays mock (`AGENTS.md` §1). The provider interface is the
   seam; nothing in phase 7 depends on it.
 
+- **The privacy notice is data, and a test reads it (phase 8).** It lives in
+  `src/lib/marketing/privacy-notice.ts`; a test fails if a kind of data or
+  sharing the app has (cohorts, public profile, calendar feed, referrals,
+  contacts, recordings, cookies) is not disclosed, or if the notice ever says
+  "only you" can see your data. Change the app's data handling, change the
+  notice, bump `PRIVACY_NOTICE_VERSION`.
+- **Marketing copy follows what ships.** `/features` and `/campus` are generated
+  from `src/lib/marketing/features.ts` and `campus.ts`, tested for no "AI", no
+  statistics and no outcome promises. A feature goes on the page when it works,
+  not before. The campus page names no institutions and quotes no results.
+- **Security headers, no CSP yet.** `X-Content-Type-Options`, frame denial, a
+  referrer policy, an HSTS header and a permissions policy that allows only the
+  microphone. A Content-Security-Policy needs allowances for Next's inline
+  bootstrap, Monaco's workers and Pyodide's WebAssembly; a policy loose enough
+  to work everywhere buys little, so it is a later, deliberate piece of work.
+  The API adds `nosniff`, `no-referrer`, frame denial and `no-store` on `/api/`.
+
 ## Known gaps (not hidden, not yet fixed)
+
+- Accounts created under the earlier privacy notice keep their stored consent
+  version; there is no re-consent prompt for the new one yet. The notice states
+  what changed.
+- There is no Content-Security-Policy (see Decisions).
+- The marketing home page's feature tiles and facts strip predate phases 3 to 7;
+  `/features` is the complete list, and the home page links to it from the
+  header and footer. Refreshing the home page compositions is design work.
 
 - Migrations `0006_job_workspace.sql` to `0009_campus_platform.sql` are verified
   by the API tests and the mock harness, not yet by `npm run db:reset` against

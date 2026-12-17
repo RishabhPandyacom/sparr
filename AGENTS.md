@@ -402,6 +402,24 @@ app uses; it does **not** enforce RLS, so it is no substitute for a real
 
 ---
 
+## 6i. Launch readiness (phase 8)
+
+- Public pages: `/features` (from `src/lib/marketing/features.ts`) and `/campus`
+  (from `campus.ts`). Both are static; add a feature to the catalogue only when
+  it ships. Header, footer and sitemap already link them.
+- The privacy notice is `src/lib/marketing/privacy-notice.ts` (a test reads it).
+  Changing what the app stores or shares means changing the notice and bumping
+  `PRIVACY_NOTICE_VERSION` in `src/lib/privacy.ts`.
+- Headers: web app in `next.config.ts` (no CSP, see the roadmap for why), API in
+  the middleware in `backend/app/main.py`. The permissions policy must keep
+  `microphone=(self)` or the practice room stops recording.
+- Error states: `src/app/error.tsx`, `global-error.tsx`, the dashboard's own
+  `error.tsx`, and `not-found.tsx`, all through `components/layout/error-view.tsx`.
+- `node scripts/check-phase8.mjs` checks the pages, links, headers, 404, axe and
+  phone width against the harness.
+
+---
+
 ## 7. Current state
 
 Feature-complete MVP. Auth, résumé/CV studio, cover letters, mock interviews
