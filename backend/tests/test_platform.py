@@ -300,3 +300,17 @@ def test_export_includes_the_new_tables(client_for):
 
     names = {t for t, _ in USER_TABLES}
     assert {"public_profiles", "calendar_feeds", "reminder_prefs", "referral_codes", "cohort_members", "cohort_snapshots"} <= names
+
+
+# ── response headers ────────────────────────────────────────────────────────
+def test_api_responses_carry_security_headers_and_are_not_cached(client_for):
+    res = client_for(USER_A).get("/api/me")
+    assert res.headers["x-content-type-options"] == "nosniff"
+    assert res.headers["referrer-policy"] == "no-referrer"
+    assert res.headers["cache-control"] == "no-store"
+
+
+def test_the_calendar_feed_keeps_its_own_cache_policy(client_for):
+    c = client_for(USER_A)
+    token = c.post("/api/calendar/feed").json()["token"]
+    assert c.get(f"/api/calendar/feed/{token}.ics").headers["cache-control"].startswith("private")

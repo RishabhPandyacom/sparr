@@ -6,11 +6,12 @@ const COLS: { title: string; links: { href: string; label: string }[] }[] = [
   {
     title: "Product",
     links: [
-      { href: "/#product", label: "Career plan" },
-      { href: "/#product", label: "Résumé studio" },
-      { href: "/#product", label: "Mock interviews" },
-      { href: "/#product", label: "Application tracker" },
-      { href: "/#product", label: "Salary negotiator" },
+      { href: "/features", label: "All features" },
+      { href: "/features#track", label: "Application tracker" },
+      { href: "/features#materials", label: "Résumé studio" },
+      { href: "/features#practise", label: "Mock interviews" },
+      { href: "/features#decide", label: "Network and offers" },
+      { href: "/campus", label: "For campuses" },
     ],
   },
   {
