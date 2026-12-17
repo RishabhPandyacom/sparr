@@ -62,6 +62,14 @@ const DEFAULTS = {
     decide_by: null, status: "pending", ratings: {}, notes: null,
   },
   user_subscriptions: { status: "active" },
+  public_profiles: { is_public: false, indexable: false, headline: null, about: null, location: null, skills: [], links: [], resume_id: null },
+  reminder_prefs: { daily_digest: false, lead_days: 2, include_followups: true },
+  cohorts: { school: null },
+  cohort_members: { role: "member", share_progress: false },
+  cohort_snapshots: {
+    display_name: "", wishlist: 0, applied: 0, interviewing: 0, offer: 0, rejected: 0, accepted: 0,
+    interviews_30d: 0, practice_30d: 0, last_active_on: null,
+  },
 };
 
 function insertRow(name, row) {
@@ -73,6 +81,7 @@ function insertRow(name, row) {
     ...row,
   };
   if (name === "application_events") full.occurs_at ??= full.created_at;
+  if (name === "cohort_members") full.joined_at ??= full.created_at;
   table(name).push(full);
   return full;
 }

@@ -14,7 +14,7 @@ if [ "${1:-}" = "stop" ]; then
 fi
 npx tsx scripts/mock-fixtures.ts > "$LOG/fixtures.json"
 node scripts/mock-supabase.mjs --fixtures "$LOG/fixtures.json" </dev/null > "$LOG/mock.log" 2>&1 & echo $! > "$LOG/mock.pid"
-(cd backend && SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_ANON_KEY=mock CORS_ORIGINS=http://localhost:3100 \
+(cd backend && SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_ANON_KEY=mock SUPABASE_SERVICE_ROLE_KEY=mock-service CORS_ORIGINS=http://localhost:3100 \
   exec python3 -m uvicorn app.main:app --port 8000 > "$LOG/api.log" 2>&1) </dev/null >/dev/null 2>&1 & echo $! > "$LOG/api.pid"
 NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=mock NEXT_PUBLIC_API_URL=http://localhost:8000 \
   npx next start -p 3100 </dev/null > "$LOG/web.log" 2>&1 & echo $! > "$LOG/web.pid"
