@@ -25,7 +25,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Who can see my data?",
-    a: "Only you. Every table uses row-level security so one account cannot read another's rows. You can download everything as JSON or permanently delete your account and data from Settings at any time.",
+    a: "You, and only the people you choose to share with. Every table uses row-level security so one account cannot read another's rows. Sharing is off until you switch it on: a public profile, a calendar link, or progress counts for a course cohort (never your applications or notes). You can download everything as JSON or permanently delete your account and data from Settings at any time.",
   },
   {
     q: "When does the auto-apply job board launch?",
