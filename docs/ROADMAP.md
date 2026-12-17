@@ -191,10 +191,14 @@ Rules for every phase:
   `/features` is the complete list, and the home page links to it from the
   header and footer. Refreshing the home page compositions is design work.
 
-- Migrations `0006_job_workspace.sql` to `0009_campus_platform.sql` are verified
-  by the API tests and the mock harness, not yet by `npm run db:reset` against
-  real Postgres (no Docker in the build environment), and the harness does not
-  enforce row-level security. Run them before deploying; the story bank and
+- Migrations `0001` to `0009` plus `seed.sql` were applied in order to a clean
+  PostgreSQL 16 with no errors, using a stand-in for Supabase's `auth` schema
+  and API roles, and row-level security and the column grants were exercised
+  as `anon` and `authenticated` (own rows only, cohort admins see only sharing
+  members' snapshots, no self-promotion to admin, calendar feeds unreadable by
+  `anon`). That is not a full `supabase db reset`, and the mock harness still
+  does not enforce row-level security. Run them on the real project before
+  deploying; the story bank and
   practice history need 0007, the network, offers and insights 0008, and
   cohorts, the public profile, the calendar feed, reminders and referrals 0009.
   0009 revokes the default table privileges on its tables before granting
