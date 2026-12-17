@@ -450,3 +450,115 @@ class OfferUpdate(_OfferFields):
     role: Annotated[str, Field(min_length=1, max_length=120)] | None = None
 
     _names = field_validator("company", "role", mode="before")(_clean_multiline)
+
+
+# ── Phase 7: onboarding, public profile, reminders, referrals, cohorts ─────────
+
+SearchStage = Literal["exploring", "applying", "interviewing", "deciding"]
+SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$")
+RESERVED_SLUGS = frozenset(
+    {"admin", "api", "app", "dashboard", "login", "signup", "sparr", "settings", "help", "support", "www", "tools", "pricing"}
+)
+
+
+class OnboardingInput(BaseModel):
+    full_name: Annotated[str, Field(min_length=1, max_length=80)] | None = None
+    search_stage: SearchStage | None = None
+    target_role: Annotated[str, Field(max_length=80)] | None = None
+
+    _strip = field_validator("full_name", "target_role", mode="before")(_optional_text)
+
+
+class ProfileLink(BaseModel):
+    label: Annotated[str, Field(min_length=1, max_length=40)]
+    url: Annotated[str, Field(min_length=8, max_length=300)]
+
+    _strip = field_validator("label", "url", mode="before")(_clean_multiline)
+
+    @field_validator("url")
+    @classmethod
+    def _https(cls, v):
+        if not v.lower().startswith(("https://", "http://")) or " " in v:
+            raise ValueError("Links must start with https://")
+        return v
+
+
+class PublicProfileInput(BaseModel):
+    slug: str
+    display_name: Annotated[str, Field(min_length=1, max_length=80)]
+    headline: Annotated[str, Field(max_length=120)] | None = None
+    about: Annotated[str, Field(max_length=1200)] | None = None
+    location: Annotated[str, Field(max_length=80)] | None = None
+    skills: Annotated[list[Annotated[str, Field(min_length=1, max_length=40)]], Field(max_length=20)] = []
+    links: Annotated[list[ProfileLink], Field(max_length=6)] = []
+    resume_id: Annotated[str, Field(max_length=40)] | None = None
+    is_public: bool = False
+    indexable: bool = False
+
+    _strip = field_validator("display_name", "headline", "about", "location", "resume_id", mode="before")(
+        _optional_text
+    )
+
+    @field_validator("slug", mode="before")
+    @classmethod
+    def _slug(cls, v):
+        v = _clean(v).lower() if isinstance(v, str) else v
+        if not isinstance(v, str) or not SLUG_RE.match(v):
+            raise ValueError("Use 3 to 40 lowercase letters, numbers or hyphens, starting and ending with a letter or number.")
+        if v in RESERVED_SLUGS:
+            raise ValueError("That address is reserved. Try another.")
+        return v
+
+    @field_validator("skills", mode="before")
+    @classmethod
+    def _skills(cls, v):
+        if not isinstance(v, list):
+            return v
+        seen: list[str] = []
+        for item in v:
+            item = _clean(item) if isinstance(item, str) else item
+            if isinstance(item, str) and item and item.lower() not in (s.lower() for s in seen):
+                seen.append(item)
+        return seen
+
+
+class ReminderPrefsInput(BaseModel):
+    daily_digest: bool = False
+    lead_days: Annotated[int, Field(ge=1, le=7)] = 2
+    include_followups: bool = True
+
+
+class ReferralClaim(BaseModel):
+    code: Annotated[str, Field(min_length=6, max_length=12, pattern=r"^[A-Za-z0-9]+$")]
+
+    @field_validator("code", mode="before")
+    @classmethod
+    def _upper(cls, v):
+        return _clean(v).upper() if isinstance(v, str) else v
+
+
+class CohortCreate(BaseModel):
+    name: Annotated[str, Field(min_length=1, max_length=80)]
+    school: Annotated[str, Field(max_length=120)] | None = None
+
+    _strip = field_validator("name", "school", mode="before")(_optional_text)
+
+
+class CohortJoin(BaseModel):
+    code: Annotated[str, Field(min_length=6, max_length=12, pattern=r"^[A-Za-z0-9]+$")]
+
+    @field_validator("code", mode="before")
+    @classmethod
+    def _upper(cls, v):
+        return _clean(v).upper() if isinstance(v, str) else v
+
+
+class CohortRename(BaseModel):
+    name: Annotated[str, Field(min_length=1, max_length=80)] | None = None
+    school: Annotated[str, Field(max_length=120)] | None = None
+
+    _strip = field_validator("name", "school", mode="before")(_optional_text)
+
+
+class ShareToggle(BaseModel):
+    share_progress: bool
