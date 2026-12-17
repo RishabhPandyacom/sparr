@@ -82,7 +82,7 @@ const cv = generateDocument({
 });
 
 const fixtures = {
-  profiles: [{ id: "$USER", full_name: "Maya Okafor", target_role: "Data Analyst", headline: "Analytics graduate" }],
+  profiles: [{ id: "$USER", full_name: "Maya Okafor", target_role: "Data Analyst", headline: "Analytics graduate", onboarded_at: days(20), search_stage: "applying" }],
   resumes: [
     { id: id(1), user_id: "$USER", title: "Data Analyst — 2026", doc_type: "resume", template_slug: "classic", target_role: "Data Analyst", content: resume, is_primary: true, last_score: 78, updated_at: days(1), created_at: days(12) },
     { id: id(2), user_id: "$USER", title: "Research CV", doc_type: "cv", template_slug: "academic", target_role: "Research Assistant", content: cv, last_score: 64, updated_at: days(6), created_at: days(20) },
@@ -195,6 +195,25 @@ const fixtures = {
   practice_attempts: [
     { user_id: "$USER", question_id: "prob-1", question_text: "Tell me about a complex problem you solved. How did you approach it?", competency: "problem-solving", mode: "typed", answer_text: "At my café job the weekly roster kept clashing with uni timetables, so I rebuilt it in a shared sheet and it mostly worked.", score: 58, metrics: { words: 96 }, created_at: days(3) },
     { user_id: "$USER", question_id: "prob-1", question_text: "Tell me about a complex problem you solved. How did you approach it?", competency: "problem-solving", mode: "spoken", answer_text: "When I was on the café roster, my task was to stop shift clashes. I built a shared availability sheet, asked everyone to update it by Thursday, and cut last-minute swaps from about six a week to one.", duration_seconds: 84, score: 74, metrics: { words: 190, wpm: 136 }, created_at: days(1) },
+  ],
+  cohorts: [
+    { id: id(90), name: "Business Analytics 2027", school: "University of Sydney", invite_code: "SYDNEY27", created_by: "$USER", created_at: days(40) },
+  ],
+  cohort_members: [
+    { id: id(95), cohort_id: id(90), user_id: "$USER", role: "admin", share_progress: false, joined_at: days(40) },
+    { id: id(96), cohort_id: id(90), user_id: id(911), role: "member", share_progress: true, joined_at: days(30) },
+    { id: id(97), cohort_id: id(90), user_id: id(912), role: "member", share_progress: true, joined_at: days(29) },
+    { id: id(98), cohort_id: id(90), user_id: id(913), role: "member", share_progress: true, joined_at: days(28) },
+    { id: id(99), cohort_id: id(90), user_id: id(914), role: "member", share_progress: true, joined_at: days(27) },
+    { id: id(100), cohort_id: id(90), user_id: id(915), role: "member", share_progress: true, joined_at: days(26) },
+    { id: id(101), cohort_id: id(90), user_id: id(916), role: "member", share_progress: false, joined_at: days(25) },
+  ],
+  cohort_snapshots: [
+    { cohort_id: id(90), user_id: id(911), display_name: "Ben Ito", wishlist: 3, applied: 5, interviewing: 2, offer: 1, rejected: 0, accepted: 1, interviews_30d: 3, practice_30d: 6, last_active_on: ymd(1), created_at: days(2), updated_at: days(1) },
+    { cohort_id: id(90), user_id: id(912), display_name: "Cleo Park", wishlist: 0, applied: 0, interviewing: 0, offer: 0, rejected: 0, accepted: 0, interviews_30d: 0, practice_30d: 0, last_active_on: ymd(40), created_at: days(2), updated_at: days(1) },
+    { cohort_id: id(90), user_id: id(913), display_name: "Dev Patel", wishlist: 2, applied: 8, interviewing: 3, offer: 0, rejected: 2, accepted: 0, interviews_30d: 9, practice_30d: 4, last_active_on: ymd(0), created_at: days(2), updated_at: days(1) },
+    { cohort_id: id(90), user_id: id(914), display_name: "Elif Kaya", wishlist: 1, applied: 6, interviewing: 1, offer: 1, rejected: 1, accepted: 0, interviews_30d: 3, practice_30d: 2, last_active_on: ymd(2), created_at: days(2), updated_at: days(1) },
+    { cohort_id: id(90), user_id: id(915), display_name: "Farah Noor", wishlist: 4, applied: 4, interviewing: 0, offer: 0, rejected: 1, accepted: 0, interviews_30d: 5, practice_30d: 1, last_active_on: ymd(3), created_at: days(2), updated_at: days(1) },
   ],
 };
 
