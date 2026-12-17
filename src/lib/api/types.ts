@@ -263,3 +263,72 @@ export type InsightsData = {
   practice: string[];
   open_tasks: { due_on: string | null }[];
 };
+
+// ── Campus & platform (phase 7) ─────────────────────────────────────────────
+
+export type SearchStage = "exploring" | "applying" | "interviewing" | "deciding";
+
+export type Me = {
+  id: string;
+  email: string | null;
+  full_name: string;
+  target_role: string | null;
+  headline: string | null;
+  onboarded_at: string | null;
+  search_stage: SearchStage | null;
+};
+
+export type ReminderPrefs = { daily_digest: boolean; lead_days: number; include_followups: boolean };
+
+export type ReferralInfo = { code: string; joined: number };
+
+export type ProfileLinkRow = { label: string; url: string };
+
+/** The editor's copy of the owner's public profile. */
+export type PublicProfileRow = {
+  slug: string;
+  display_name: string;
+  headline: string | null;
+  about: string | null;
+  location: string | null;
+  skills: string[];
+  links: ProfileLinkRow[];
+  resume_id: string | null;
+  is_public: boolean;
+  indexable: boolean;
+};
+
+/** What /p/<slug> shows: the owner's id is never part of it. */
+export type PublicProfileView = {
+  slug: string;
+  display_name: string;
+  headline: string | null;
+  about: string | null;
+  location: string | null;
+  skills: string[];
+  links: ProfileLinkRow[];
+  resume_slug: string | null;
+  indexable: boolean;
+};
+
+export type CohortRow = {
+  id: string;
+  name: string;
+  school: string | null;
+  role: "admin" | "member";
+  share_progress: boolean;
+  joined_at: string | null;
+  /** Present for admins only. */
+  invite_code?: string;
+};
+
+export type CohortReport = {
+  cohort: { id: string; name: string; school: string | null; invite_code: string };
+  member_count: number;
+  sharing_count: number;
+  snapshots: import("@/lib/cohort/report").Snapshot[];
+  members: import("@/lib/cohort/report").ReportMember[];
+};
+
+/** What an admin can see about you while you share: the same counts, nothing more. */
+export type MySnapshot = Omit<import("@/lib/cohort/report").Snapshot, "member_id"> & { cohort_id: string };

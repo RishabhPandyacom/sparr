@@ -1,19 +1,30 @@
 "use client";
 
-import { useActionState } from "react";
+import { Suspense, useActionState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { signUp, type AuthResult } from "@/lib/auth/actions";
 import { SubmitButton } from "@/components/auth/submit-button";
 import { Field, FormError } from "@/components/mk/field";
 
 export default function SignupPage() {
+  return (
+    <Suspense>
+      <SignupForm />
+    </Suspense>
+  );
+}
+
+function SignupForm() {
   const [state, formAction] = useActionState<AuthResult, FormData>(signUp, undefined);
+  const ref = useSearchParams().get("ref") ?? "";
 
   return (
     <div>
       <h1 className="text-[32px] font-semibold leading-[1.1] tracking-[-0.04em]">Create your account</h1>
       <p className="mt-2 text-[15.5px] text-fg-2">Free to start. No credit card.</p>
       <form action={formAction} className="mt-8 grid gap-5">
+        {ref && <input type="hidden" name="ref" value={ref} />}
         <Field id="fullName" label="Full name" placeholder="Ada Lovelace" autoComplete="name" />
         <Field id="email" label="Email" type="email" placeholder="you@example.com" autoComplete="email" required />
         <Field
