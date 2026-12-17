@@ -47,11 +47,11 @@ export function ProfileForm({
       </div>
       {state?.error && <p className="text-sm text-destructive">{state.error}</p>}
       {state?.ok && (
-        <span className="inline-flex items-center gap-1 text-sm text-emerald-600">
+        <span className="inline-flex items-center gap-1 text-sm text-[#1a7f4b]">
           <Check className="size-4" /> Saved
         </span>
       )}
-      <SubmitButton>Save changes</SubmitButton>
+      <div className="flex justify-end"><SubmitButton inline>Save changes</SubmitButton></div>
     </form>
   );
 }

@@ -51,7 +51,7 @@ export default async function NotificationsPage() {
       </PageHeader>
 
       {!notifications?.length ? (
-        <Card>
+        <Card className="py-0">
           <CardContent className="flex flex-col items-center gap-3 py-16 text-center">
             <div className="flex size-12 items-center justify-center rounded-full bg-muted">
               <Bell className="size-6 text-muted-foreground" />
@@ -72,8 +72,8 @@ export default async function NotificationsPage() {
               <Card
                 key={n.id}
                 className={cn(
-                  "transition-colors",
-                  !n.is_read && "border-primary/30 bg-primary/[0.03]",
+                  "py-0 transition-colors",
+                  !n.is_read && "border-brand/25 bg-brand-soft/40",
                 )}
               >
                 <CardContent className="flex items-start gap-3 py-4">

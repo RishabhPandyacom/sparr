@@ -19,11 +19,11 @@ export function FormSection({
   return (
     <section
       className={cn(
-        "rounded-2xl border-2 border-ink bg-white p-5 shadow-[4px_4px_0_var(--brand-ink)] sm:p-6",
+        "rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6",
         className,
       )}
     >
-      <h2 className="font-display text-xl font-extrabold tracking-tight">{title}</h2>
+      <h2 className="font-display text-xl font-semibold tracking-tight">{title}</h2>
       {description && <p className="mt-1 text-sm text-text-secondary">{description}</p>}
       <div className="mt-5 grid gap-5">{children}</div>
     </section>
@@ -103,7 +103,7 @@ export function FormBanner({ tone, children }: { tone: "error" | "info"; childre
     <div
       role={tone === "error" ? "alert" : "status"}
       className={cn(
-        "rounded-xl border-2 border-ink p-3.5 text-sm font-semibold",
+        "rounded-xl border border-line p-3.5 text-sm font-semibold",
         tone === "error" ? "bg-pink-tint text-pink-dark" : "bg-lime/50 text-ink",
       )}
     >

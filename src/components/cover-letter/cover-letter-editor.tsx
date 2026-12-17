@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, Copy, Download, Loader2 } from "lucide-react";
+import { ArrowLeft, Check, Copy, CornerDownRight, Download, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { saveCoverLetter } from "@/lib/cover-letter/actions";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,19 @@ export function CoverLetterEditor({
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const area = useRef<HTMLTextAreaElement>(null);
+  const prompts = [...text.matchAll(/\[[^\]\n]{3,}\]/g)];
+
+  /** Select the next [prompt] after the caret, wrapping to the first. */
+  function nextPrompt() {
+    const el = area.current;
+    if (!el || !prompts.length) return;
+    const from = el.selectionEnd ?? 0;
+    const m = prompts.find((p) => (p.index ?? 0) >= from) ?? prompts[0];
+    const start = m.index ?? 0;
+    el.focus();
+    el.setSelectionRange(start, start + m[0].length);
+  }
 
   const scheduleSave = useCallback(
     (next: string) => {
@@ -98,10 +111,26 @@ export function CoverLetterEditor({
         </div>
       </div>
 
+      {prompts.length > 0 && (
+        <div className="mb-3 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-butter/60 px-4 py-2.5 text-sm text-fg-2">
+          <span>
+            <strong className="font-medium text-fg">
+              {prompts.length} {prompts.length === 1 ? "prompt" : "prompts"} left.
+            </strong>{" "}
+            Replace each [bracketed] line with your own words before you send this.
+          </span>
+          <Button variant="outline" size="sm" className="ml-auto" onClick={nextPrompt}>
+            <CornerDownRight className="size-4" />
+            Next prompt
+          </Button>
+        </div>
+      )}
+
       <Textarea
+        ref={area}
         value={text}
         onChange={(e) => handleChange(e.target.value)}
-        className="min-h-[60vh] bg-white p-6 font-serif text-[13px] leading-relaxed shadow-sm"
+        className="min-h-[60vh] bg-white p-6 text-[14.5px] leading-[1.75] shadow-sm"
         aria-label="Cover letter"
       />
       <p className="mt-2 text-center text-xs text-muted-foreground">

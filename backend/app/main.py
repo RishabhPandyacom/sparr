@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from .config import get_settings
-from .routers import account, applications, career_plans, tools
+from .routers import account, applications, calendar, career_plans, cohorts, network, offers, profile, referrals, stories, tasks, tools
 
 VERSION = "1.0.0"
 
@@ -29,6 +29,17 @@ def create_app() -> FastAPI:
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type"],
     )
+
+    @app.middleware("http")
+    async def security_headers(request: Request, call_next):
+        response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("Referrer-Policy", "no-referrer")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        # Everything but the calendar feed (which sets its own) is personal data.
+        if request.url.path.startswith("/api/"):
+            response.headers.setdefault("Cache-Control", "no-store")
+        return response
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(_request: Request, exc: RequestValidationError):
@@ -54,7 +65,24 @@ def create_app() -> FastAPI:
 
     app.include_router(career_plans.router)
     app.include_router(tools.router)
+    app.include_router(tools.public_router)
     app.include_router(applications.router)
+    app.include_router(applications.views_router)
+    app.include_router(tasks.router)
+    app.include_router(tasks.agenda_router)
+    app.include_router(stories.router)
+    app.include_router(stories.attempts_router)
+    app.include_router(network.router)
+    app.include_router(network.links_router)
+    app.include_router(offers.router)
+    app.include_router(offers.insights_router)
+    app.include_router(profile.me_router)
+    app.include_router(profile.reminders_router)
+    app.include_router(profile.router)
+    app.include_router(profile.public_router)
+    app.include_router(calendar.router)
+    app.include_router(referrals.router)
+    app.include_router(cohorts.router)
     app.include_router(account.router)
     return app
 

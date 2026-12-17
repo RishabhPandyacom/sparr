@@ -8,8 +8,9 @@ import { getAiProvider } from "@/lib/ai";
 import { buildCoverLetterPrompt } from "@/lib/ai/prompts/coverLetter";
 import { allSkills, getEntries, normalizeContent } from "@/lib/resume/schema";
 import { createNotification } from "@/lib/notifications/service";
+import { apiServerSend } from "@/lib/api/server";
 
-/** Generates a cover letter via the AI provider and saves it. */
+/** Drafts a cover letter through the text provider (offline: the rule-based composer) and saves it. */
 export async function generateCoverLetter(formData: FormData) {
   const user = await requireUser();
   const supabase = await createClient();
@@ -18,6 +19,7 @@ export async function generateCoverLetter(formData: FormData) {
   const companyName = String(formData.get("companyName") ?? "").trim();
   const role = String(formData.get("role") ?? "").trim();
   const resumeId = String(formData.get("resumeId") ?? "").trim();
+  const applicationId = String(formData.get("applicationId") ?? "").trim();
 
   if (!jobDescription) {
     redirect("/dashboard/cover-letters/new?error=jd");
@@ -31,6 +33,7 @@ export async function generateCoverLetter(formData: FormData) {
 
   // Optional resume context to make the letter more specific.
   let resumeSummary: string | undefined;
+  let resumeContent: ReturnType<typeof normalizeContent> | undefined;
   if (resumeId) {
     const { data: resume } = await supabase
       .from("resumes")
@@ -40,6 +43,7 @@ export async function generateCoverLetter(formData: FormData) {
       .single();
     if (resume) {
       const c = normalizeContent(resume.content);
+      resumeContent = c;
       resumeSummary = [
         c.basics.summary,
         `Skills: ${allSkills(c).slice(0, 20).join(", ")}`,
@@ -60,6 +64,7 @@ export async function generateCoverLetter(formData: FormData) {
       role: role || undefined,
       applicantName: profile?.full_name || undefined,
       resumeSummary,
+      resume: resumeContent,
     }),
   );
 
@@ -86,6 +91,13 @@ export async function generateCoverLetter(formData: FormData) {
     body: role ? `Your ${role} cover letter is ready to review.` : "Your cover letter is ready.",
     link: `/dashboard/cover-letters/${row.id}/edit`,
   });
+
+  // Written from a job page: link the letter to that job (logged on its timeline).
+  if (applicationId) {
+    await apiServerSend("PATCH", `/api/applications/${encodeURIComponent(applicationId)}`, {
+      cover_letter_id: row.id,
+    });
+  }
 
   revalidatePath("/dashboard/cover-letters");
   redirect(`/dashboard/cover-letters/${row.id}/edit`);

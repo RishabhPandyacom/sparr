@@ -13,19 +13,19 @@ const modes = [
     value: "chat",
     icon: MessageSquare,
     title: "Behavioral chat",
-    body: "Conversational Q&A with rule-based follow-ups and end-of-session feedback.",
+    body: "Five questions, with follow-ups when an answer is thin, and a score for each answer.",
   },
   {
     value: "mcq",
     icon: ListChecks,
     title: "MCQ round",
-    body: "Auto-scored multiple-choice questions on your topic.",
+    body: "Five multiple-choice questions on your topic, each with an explanation.",
   },
   {
     value: "coding",
     icon: Code2,
     title: "Coding challenge",
-    body: "Solve a problem in a live editor; a rule-based review checks your solution.",
+    body: "Solve a problem in JavaScript or Python. Tests run in your browser, then a review of your approach.",
   },
 ];
 
@@ -92,7 +92,7 @@ export function InterviewSetup() {
         </div>
       </div>
 
-      <SubmitButton>Start interview</SubmitButton>
+      <SubmitButton inline className="w-full sm:w-auto sm:self-end">Start interview</SubmitButton>
     </form>
   );
 }

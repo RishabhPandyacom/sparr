@@ -63,7 +63,7 @@ export default async function BillingPage({
       )}
 
       {/* Current usage */}
-      <Card className="mb-8">
+      <Card className="py-0 mb-8">
         <CardContent className="py-6">
           <div className="mb-2 flex items-center justify-between">
             <div>

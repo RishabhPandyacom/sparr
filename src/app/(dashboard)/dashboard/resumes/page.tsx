@@ -18,10 +18,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { getTemplateDef, TEMPLATES } from "@/lib/resume/design";
 import { cn } from "@/lib/utils";
+import { relativeTime } from "@/lib/today/insights";
+import { ConfirmSubmit } from "@/components/layout/confirm-submit";
 
 export default async function ResumesPage() {
   const user = await requireUser();
   const supabase = await createClient();
+  const now = new Date();
   const { data: resumes } = await supabase
     .from("resumes")
     .select("id, title, is_primary, is_public, doc_type, template_slug, target_role, last_score, updated_at")
@@ -89,12 +92,12 @@ export default async function ResumesPage() {
               const def = getTemplateDef(r.template_slug);
               const isCv = r.doc_type === "cv";
               return (
-                <Card key={r.id}>
-                  <CardContent className="flex flex-wrap items-center gap-4 py-4">
+                <Card key={r.id} className="py-4 transition-shadow hover:shadow-lift">
+                  <CardContent className="flex flex-wrap items-center gap-4">
                     <div
                       className={cn(
                         "flex size-10 shrink-0 items-center justify-center rounded-lg",
-                        isCv ? "bg-violet-500/10 text-violet-600" : "bg-primary/10 text-primary",
+                        isCv ? "bg-lilac text-brand-2" : "bg-brand-soft text-brand",
                       )}
                     >
                       {isCv ? <GraduationCap className="size-5" /> : <FileText className="size-5" />}
@@ -119,7 +122,7 @@ export default async function ResumesPage() {
                       <p className="text-xs text-muted-foreground">
                         {def.name} · {isCv ? "CV" : "Résumé"}
                         {r.target_role ? ` · ${r.target_role}` : ""} · updated{" "}
-                        {new Date(r.updated_at).toLocaleDateString()}
+                        {relativeTime(r.updated_at, now)}
                       </p>
                     </div>
 
@@ -132,10 +135,10 @@ export default async function ResumesPage() {
                           className={cn(
                             "text-lg font-semibold leading-none tabular-nums",
                             r.last_score >= 72
-                              ? "text-emerald-600 dark:text-emerald-400"
+                              ? "text-[#1a7f4b]"
                               : r.last_score >= 55
-                                ? "text-amber-600 dark:text-amber-400"
-                                : "text-rose-600 dark:text-rose-400",
+                                ? "text-[#9a5b00]"
+                                : "text-[#b4233c]",
                           )}
                         >
                           {r.last_score}
@@ -178,14 +181,14 @@ export default async function ResumesPage() {
                       )}
                       <form action={deleteResume}>
                         <input type="hidden" name="resumeId" value={r.id} />
-                        <Button
+                        <ConfirmSubmit
                           variant="ghost"
                           size="icon-sm"
-                          type="submit"
-                          aria-label="Delete document"
+                          aria-label={`Delete ${r.title}`}
+                          message={`Delete "${r.title}"? This cannot be undone.`}
                         >
                           <Trash2 className="size-4 text-muted-foreground" />
-                        </Button>
+                        </ConfirmSubmit>
                       </form>
                     </div>
                   </CardContent>

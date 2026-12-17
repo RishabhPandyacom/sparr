@@ -24,3 +24,23 @@ export async function apiServer<T>(path: string): Promise<T | null> {
     return null;
   }
 }
+
+/** Server-side write to the Python API (e.g. from a server action). Returns null on failure. */
+export async function apiServerSend<T>(method: "POST" | "PATCH" | "DELETE", path: string, json?: unknown): Promise<T | null> {
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) return null;
+    const res = await fetch(`${API_URL}${path}`, {
+      method,
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: json === undefined ? undefined : JSON.stringify(json),
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
+  } catch {
+    return null;
+  }
+}

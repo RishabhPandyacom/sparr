@@ -38,7 +38,7 @@ export function StepProgress({
           <>
             <span
               className={cn(
-                "flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-ink font-mono-label text-sm font-bold",
+                "flex size-8 shrink-0 items-center justify-center rounded-full border border-line font-mono-label text-sm font-bold",
                 isActive ? "bg-purple text-cream" : done ? "bg-lime" : "bg-white",
               )}
             >
@@ -48,8 +48,8 @@ export function StepProgress({
           </>
         );
         const base = cn(
-          "flex items-center gap-3 rounded-2xl border-2 border-ink px-3 py-2.5",
-          isActive ? "bg-white shadow-[3px_3px_0_var(--brand-ink)]" : "bg-cream-app",
+          "flex items-center gap-3 rounded-2xl border border-line px-3 py-2.5",
+          isActive ? "bg-white shadow-soft" : "bg-cream-app",
           !enabled && "opacity-50",
         );
         return (

@@ -36,18 +36,20 @@ export function McqRoom({
         {answered} of {questions.length} answered
       </p>
       {questions.map((q, i) => (
-        <Card key={q.id}>
+        <Card key={q.id} className="py-0">
           <CardContent className="space-y-3 py-5">
             <p className="font-medium">
               {i + 1}. {q.prompt}
             </p>
-            <div className="grid gap-2">
+            <div className="grid gap-2" role="radiogroup" aria-label={`Question ${i + 1}`}>
               {q.options.map((opt) => {
                 const selected = selections[q.id] === opt.key;
                 return (
                   <button
                     key={opt.key}
                     type="button"
+                    role="radio"
+                    aria-checked={selected}
                     onClick={() =>
                       setSelections((s) => ({ ...s, [q.id]: opt.key }))
                     }

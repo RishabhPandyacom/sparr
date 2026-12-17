@@ -54,6 +54,7 @@ export function ResumeStudio({
   templateSlug,
   shareSlug,
   isPublic,
+  job,
 }: {
   resumeId: string;
   initialContent: ResumeContent;
@@ -61,17 +62,22 @@ export function ResumeStudio({
   templateSlug: string;
   shareSlug: string | null;
   isPublic: boolean;
+  /** Set when opened from a job: its posting preloads the Tailor tab. */
+  job?: { id: string; company: string; role: string; jobDescription: string; tailored: boolean } | null;
 }) {
   const [content, setContent] = useState(initialContent);
   const [title, setTitle] = useState(initialTitle);
   const [slug, setSlug] = useState(templateSlug);
   const [saveState, setSaveState] = useState<SaveState>("idle");
-  const [jobDescription, setJobDescription] = useState("");
+  const [jobDescription, setJobDescription] = useState(job?.jobDescription ?? "");
   const [leftTab, setLeftTab] = useState<LeftTab>("sections");
-  const [rightTab, setRightTab] = useState<RightTab>("score");
+  const [rightTab, setRightTab] = useState<RightTab>(job?.jobDescription ? "tailor" : "score");
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
   const [zoom, setZoom] = useState(1);
+  // Fit the page to the canvas until the user zooms by hand.
+  const [autoFit, setAutoFit] = useState(true);
+  const pageRef = useRef<HTMLDivElement>(null);
   const [guides, setGuides] = useState(true);
   const [browsing, setBrowsing] = useState(false);
   const [, startTransition] = useTransition();
@@ -84,6 +90,26 @@ export function ResumeStudio({
   const lastPush = useRef(0);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!autoFit) return;
+    const main = canvasRef.current;
+    const page = pageRef.current;
+    if (!main || !page) return;
+    const fit = () => {
+      const current = parseFloat(page.style.zoom || "1") || 1;
+      const natural = page.getBoundingClientRect().width / current;
+      if (!natural) return;
+      const style = getComputedStyle(main);
+      const room = main.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const next = Math.max(0.5, Math.min(1, Math.floor((room / natural) * 20) / 20));
+      setZoom((z) => (z === next ? z : next));
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(main);
+    return () => ro.disconnect();
+  }, [autoFit, leftOpen, rightOpen]);
 
   const analysis = useMemo(
     () => analyzeResume(content, jobDescription || undefined),
@@ -217,6 +243,21 @@ export function ResumeStudio({
     <div className="flex h-full flex-col bg-muted/40">
       <style>{printStyles}</style>
 
+      {job && (
+        <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-brand/15 bg-brand-soft px-4 py-2 text-[13px] text-brand-2 print:hidden">
+          <span>
+            {job.tailored ? "Tailored copy for " : "Working on "}
+            <span className="font-semibold">
+              {job.role} · {job.company}
+            </span>
+            {job.tailored && ". Bullets and skills were reordered; your wording is unchanged. The Tailor tab shows what's still missing."}
+          </span>
+          <Link href={`/dashboard/applications/${job.id}`} className="ml-auto font-medium underline-offset-2 hover:underline">
+            Back to the job
+          </Link>
+        </div>
+      )}
+
       {/* Toolbar */}
       <header className="z-20 flex shrink-0 flex-wrap items-center gap-2 border-b bg-background px-3 py-2 print:hidden">
         <Button variant="ghost" size="sm" asChild>
@@ -285,15 +326,24 @@ export function ResumeStudio({
               variant="ghost"
               size="icon-xs"
               aria-label="Zoom out"
-              onClick={() => setZoom((z) => Math.max(0.5, +(z - 0.1).toFixed(2)))}
+              onClick={() => {
+                setAutoFit(false);
+                setZoom((z) => Math.max(0.5, +(z - 0.1).toFixed(2)));
+              }}
             >
               <Minus className="size-3" />
             </Button>
             <button
               type="button"
-              onClick={() => setZoom(1)}
+              onClick={() => {
+                if (autoFit) {
+                  setAutoFit(false);
+                  setZoom(1);
+                } else setAutoFit(true);
+              }}
               className="w-11 text-center text-xs tabular-nums text-muted-foreground hover:text-foreground"
-              title="Reset zoom"
+              title={autoFit ? "Fitted to width. Click for 100%" : "Fit to width"}
+              aria-label={autoFit ? "Zoom: fitted to width. Set to 100%" : `Zoom ${Math.round(zoom * 100)}%. Fit to width`}
             >
               {Math.round(zoom * 100)}%
             </button>
@@ -301,7 +351,10 @@ export function ResumeStudio({
               variant="ghost"
               size="icon-xs"
               aria-label="Zoom in"
-              onClick={() => setZoom((z) => Math.min(1.6, +(z + 0.1).toFixed(2)))}
+              onClick={() => {
+                setAutoFit(false);
+                setZoom((z) => Math.min(1.6, +(z + 0.1).toFixed(2)));
+              }}
             >
               <Plus className="size-3" />
             </Button>
@@ -394,6 +447,7 @@ export function ResumeStudio({
         >
           <div
             className="mx-auto w-fit rounded-lg shadow-xl ring-1 ring-black/10 print:rounded-none print:shadow-none print:ring-0"
+            ref={pageRef}
             style={{ zoom }}
             data-resume-canvas
           >
@@ -438,10 +492,10 @@ export function ResumeStudio({
                     className={cn(
                       "ml-1 rounded px-1 text-[10px] tabular-nums",
                       analysis.score >= 72
-                        ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                        ? "bg-mint text-[#14663c]"
                         : analysis.score >= 55
-                          ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
-                          : "bg-rose-500/15 text-rose-600 dark:text-rose-400",
+                          ? "bg-butter text-[#7a4a00]"
+                          : "bg-rose text-[#9b1c33]",
                     )}
                   >
                     {analysis.score}
@@ -454,7 +508,8 @@ export function ResumeStudio({
                   Write
                 </RailTab>
                 <RailTab active={rightTab === "history"} onClick={() => setRightTab("history")}>
-                  <Layers className="size-3.5" />
+                  <Layers className="size-3.5" aria-hidden />
+                  <span className="sr-only">Version history</span>
                 </RailTab>
               </div>
             )}
