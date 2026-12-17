@@ -696,7 +696,7 @@ function TouchForm({
           <input id="touch-date" type="date" value={date || today || ""} onChange={(e) => setDate(e.target.value)} className="h-8 rounded-lg border border-line-2 bg-white px-2 text-[13px]" />
         </div>
         {jobs.length > 0 && (
-          <div className="min-w-0 flex-1 sm:max-w-[220px]">
+          <div className="min-w-[160px] flex-1">
             <label htmlFor="touch-job" className="sr-only">About a job</label>
             <select id="touch-job" value={jobId} onChange={(e) => setJobId(e.target.value)} className="h-8 w-full rounded-lg border border-line-2 bg-white px-2 text-[13px]">
               <option value="">No specific job</option>

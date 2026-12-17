@@ -192,7 +192,7 @@ export function OffersBoard({ initial, jobs, editId }: { initial: Offer[]; jobs:
             <Plus /> Add offer
           </MiniButton>
         </div>
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[560px] border-collapse text-[13.5px]">
             <thead>
               <tr>

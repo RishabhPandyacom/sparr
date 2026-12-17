@@ -12,7 +12,7 @@ import {
 import { requireUser } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
 import { apiServer } from "@/lib/api/server";
-import type { Agenda, Application, CareerPlan } from "@/lib/api/types";
+import type { Agenda, Application, CareerPlan, InsightsData, Network } from "@/lib/api/types";
 import {
   PIPELINE,
   followUps,
@@ -24,6 +24,7 @@ import { ScoreRing } from "@/components/plan/readiness-panel";
 import { NewPlanButton } from "@/components/plan/new-plan-button";
 import { Greeting, TodayDate } from "@/components/today/greeting";
 import { UpNext } from "@/components/today/up-next";
+import { KeepInTouch, ThisWeek } from "@/components/today/this-week";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Today" };
@@ -43,6 +44,8 @@ export default async function TodayPage() {
     plan,
     apps,
     agenda,
+    network,
+    insights,
   ] = await Promise.all([
     supabase.from("profiles").select("full_name").eq("id", user.id).single(),
     supabase
@@ -73,6 +76,8 @@ export default async function TodayPage() {
     apiServer<CareerPlan | null>("/api/career-plans/latest"),
     apiServer<Application[]>("/api/applications"),
     apiServer<Agenda>("/api/agenda"),
+    apiServer<Network>("/api/contacts"),
+    apiServer<InsightsData>("/api/insights"),
   ]);
 
   const now = new Date();
@@ -145,6 +150,17 @@ export default async function TodayPage() {
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         {agenda && (appList.length > 0 || agenda.tasks.length > 0) && <UpNext agenda={agenda} className="lg:col-span-3" />}
+
+        {network && (appList.length > 0 || network.contacts.length > 0) && (
+          <>
+            <KeepInTouch network={network} className="lg:col-span-2" />
+            {insights && appList.length > 0 ? (
+              <ThisWeek data={insights} network={network} />
+            ) : (
+              <div className="hidden lg:block" />
+            )}
+          </>
+        )}
 
         {/* Career plan */}
         <section aria-labelledby="plan-h" className={cn(card, "p-6 lg:col-span-2")}>

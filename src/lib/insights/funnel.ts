@@ -290,16 +290,18 @@ export function weeklyReview(input: ReviewInput): Review {
   const upcoming = interviewEvents.filter((d) => d > today && d <= addDays(today, 7)).length;
 
   const wins: string[] = [];
-  for (const o of offers) wins.push(`Offer from ${o.app.company} for ${o.app.role}.`);
+  for (const o of offers) wins.push(sentence(`Offer from ${o.app.company} for ${o.app.role}`));
   if (movedToInterview.length)
     wins.push(
-      `${plural(movedToInterview.length, "application")} moved to interviews: ${movedToInterview
-        .map((j) => j.app.company)
-        .join(", ")}.`,
+      sentence(`${plural(movedToInterview.length, "application")} moved to interviews: ${movedToInterview.map((j) => j.app.company).join(", ")}`),
     );
   const [sent, , talks, reps] = stats;
   if (sent.value > 0 && sent.value >= sent.previous)
-    wins.push(`${plural(sent.value, "application")} sent${sent.previous ? `, up from ${sent.previous}` : ""}.`);
+    wins.push(
+      `${plural(sent.value, "application")} sent${
+        sent.value > sent.previous && sent.previous ? `, up from ${sent.previous}` : sent.previous ? ", as many as last week" : ""
+      }.`,
+    );
   if (talks.value > 0) wins.push(`${plural(talks.value, "conversation")} with your network.`);
   if (reps.value > 0) wins.push(`${plural(reps.value, "practice answer")} recorded.`);
 
@@ -309,7 +311,7 @@ export function weeklyReview(input: ReviewInput): Review {
     watch.push(
       `${plural(stuck.length, "application")} with no movement for three weeks or more${
         stuck.length <= 3 ? `: ${stuck.map((s) => s.app.company).join(", ")}` : ""
-      }.`,
+      }`.replace(/\.?$/, "."),
     );
   if (sent.value === 0 && sent.previous > 0) watch.push(`No applications sent this week, after ${sent.previous} the week before.`);
   if (sent.value < sent.previous && sent.value > 0) watch.push(`Fewer applications than last week (${sent.value} vs ${sent.previous}).`);
@@ -317,7 +319,7 @@ export function weeklyReview(input: ReviewInput): Review {
   const next: string[] = [];
   if (upcoming) next.push(`Prepare for ${plural(upcoming, "interview")} in the next seven days.`);
   if (input.followUpsDue) next.push(`Follow up with ${plural(input.followUpsDue, "contact")} who ${input.followUpsDue === 1 ? "is" : "are"} due.`);
-  if (stuck.length) next.push(`Send a polite check-in on ${stuck[0].app.company}, or close it out.`);
+  if (stuck.length) next.push(`Send a polite check-in on ${stuck[0].app.company.replace(/\.$/, "")}, or close it out.`);
   if (input.tasksDue) next.push(`Clear ${plural(input.tasksDue, "task")} due this week.`);
   const wishlist = js.filter((j) => j.app.status === "wishlist").length;
   if (wishlist && sent.value < 3) next.push(`Apply to ${Math.min(3, wishlist)} from your wishlist of ${wishlist}.`);
@@ -350,6 +352,9 @@ export function weeklyReview(input: ReviewInput): Review {
 
   return { range: { from, to: today }, headline, stats, wins, watch, next, text: lines.join("\n") };
 }
+
+/** End with exactly one full stop, even after a name like "Tidewater Co.". */
+const sentence = (s: string) => s.replace(/\.?$/, ".");
 
 function latest(a: string | null, b: string | null) {
   if (!a) return b;

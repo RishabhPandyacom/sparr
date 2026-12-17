@@ -16,6 +16,9 @@ import {
   Mic,
   AudioLines,
   BookOpen,
+  UsersRound,
+  HandCoins,
+  ChartNoAxesColumn,
   type LucideIcon,
 } from "lucide-react";
 
@@ -37,7 +40,15 @@ export const navGroups: NavGroup[] = [
     items: [
       { title: "Today", href: "/dashboard", icon: Sun, keywords: "home dashboard overview" },
       { title: "Career plan", href: "/dashboard/career-plan", icon: Target, keywords: "readiness plan goal" },
+      { title: "Insights", href: "/dashboard/insights", icon: ChartNoAxesColumn, keywords: "funnel analytics weekly review stats rates" },
+    ],
+  },
+  {
+    label: "Search",
+    items: [
       { title: "Applications", href: "/dashboard/applications", icon: KanbanSquare, keywords: "pipeline tracker jobs board kanban" },
+      { title: "Network", href: "/dashboard/network", icon: UsersRound, keywords: "contacts people referral recruiter crm follow up" },
+      { title: "Offers", href: "/dashboard/offers", icon: HandCoins, keywords: "compare offer package salary decide" },
     ],
   },
   {
@@ -78,6 +89,7 @@ export const createActions: NavItem[] = [
   { title: "Start a mock interview", href: "/dashboard/interviews/new", icon: Mic, keywords: "practice new interview" },
   { title: "Add a story", href: "/dashboard/stories?new=1", icon: BookOpen, keywords: "star example behavioural" },
   { title: "Practise an answer", href: "/dashboard/practice", icon: AudioLines, keywords: "rehearse question speak" },
+  { title: "Add a contact", href: "/dashboard/network?new=1", icon: UsersRound, keywords: "person recruiter referral network" },
   { title: "Add a job", href: "/dashboard/applications?new=1", icon: KanbanSquare, keywords: "log application track paste posting" },
 ];
 
