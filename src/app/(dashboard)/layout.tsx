@@ -8,6 +8,7 @@ import { Logo } from "@/components/mk/logo";
 import { SidebarNav, type Usage } from "@/components/layout/sidebar-nav";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { AppFrame } from "@/components/layout/app-frame";
+import { ReferralClaim } from "@/components/onboarding/referral-claim";
 import { UserMenu } from "@/components/layout/user-menu";
 import { NewMenu } from "@/components/layout/new-menu";
 import {
@@ -88,6 +89,7 @@ export default async function DashboardLayout({
 
   return (
     <CommandPaletteProvider recent={recent}>
+      <ReferralClaim code={(user.user_metadata?.referral_code as string | undefined) ?? null} />
       <div className="flex min-h-svh bg-paper text-fg">
         <a
           href="#app-main"

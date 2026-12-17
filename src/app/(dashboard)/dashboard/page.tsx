@@ -26,7 +26,6 @@ import { Greeting, TodayDate } from "@/components/today/greeting";
 import { UpNext } from "@/components/today/up-next";
 import { KeepInTouch, ThisWeek } from "@/components/today/this-week";
 import { OnboardingCard } from "@/components/onboarding/onboarding-card";
-import { ReferralClaim } from "@/components/onboarding/referral-claim";
 import { DigestRunner } from "@/components/reminders/digest-runner";
 import { CohortSync } from "@/components/cohort/cohort-sync";
 import { cn } from "@/lib/utils";
@@ -160,7 +159,6 @@ export default async function TodayPage() {
 
       {prefs && <DigestRunner enabled={prefs.daily_digest} prefs={prefs} />}
       <CohortSync active={!!cohorts?.some((c) => c.share_progress)} />
-      <ReferralClaim code={(user.user_metadata?.referral_code as string | undefined) ?? null} />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         {me && !me.onboarded_at && <OnboardingCard className="lg:col-span-3" />}
