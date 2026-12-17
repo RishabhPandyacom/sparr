@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-type Variant = "primary" | "brand" | "secondary" | "ghost" | "inverse" | "onDark" | "outlineDark" | "ghostDark";
+type Variant = "primary" | "brand" | "secondary" | "ghost" | "inverse";
 type Size = "md" | "lg";
 
 const base =
@@ -17,11 +17,6 @@ const variants: Record<Variant, string> = {
     "bg-white text-fg shadow-[0_0_0_1px_var(--color-line-2),0_1px_2px_rgb(23_21_18/0.05)] hover:bg-paper-2",
   ghost: "text-fg-2 hover:bg-fg/5 hover:text-fg",
   inverse: "bg-white text-fg hover:bg-paper-2",
-  onDark:
-    "bg-white text-[#0a0a0d] shadow-[0_0_0_1px_rgb(255_255_255/0.4),0_10px_30px_-10px_rgb(255_255_255/0.45)] hover:bg-[#ececf1]",
-  outlineDark:
-    "bg-white/[0.04] text-white shadow-[0_0_0_1px_rgb(255_255_255/0.22)] hover:bg-white/10 focus-visible:ring-white/30",
-  ghostDark: "text-white/75 hover:bg-white/10 hover:text-white focus-visible:ring-white/30",
 };
 const sizes: Record<Size, string> = {
   md: "h-10 px-4 text-sm",
