@@ -372,6 +372,36 @@ app uses; it does **not** enforce RLS, so it is no substitute for a real
 
 ---
 
+## 6h. Campus & platform (phase 7)
+
+- Data: `0009_campus_platform.sql` adds `public_profiles`, `calendar_feeds`,
+  `reminder_prefs`, `referral_codes`, `referrals`, `cohorts`, `cohort_members`,
+  `cohort_snapshots`, plus `profiles.onboarded_at` / `search_stage`. It
+  **revokes** the default table grants before granting column-level ones (0003's
+  default privileges would otherwise make the restrictions meaningless).
+- API: `routers/profile.py` (`/api/me`, onboarding, `/api/reminders/prefs`,
+  `/api/public-profile`, public `/api/public/profile/{slug}`), `calendar.py`
+  (feed token and the unauthenticated `.ics`), `referrals.py`, `cohorts.py`.
+  `engines/ics.py` builds the feed. `db.py` has `get_service_db` (RLS-bypassing,
+  needs `SUPABASE_SERVICE_ROLE_KEY`) and `get_anon_db`; use the service DB only
+  where the caller cannot see the rows yet, and check permissions in the route.
+- Privacy rule: a cohort admin reads only snapshots of members with
+  `share_progress` on, and only counts. Never add a query that gives an admin a
+  member's applications, notes, contacts or answers.
+- Pure logic (tested): `src/lib/cohort/report.ts` (summary, nudges, CSV with
+  formula-injection protection), `src/lib/reminders/digest.ts`,
+  `src/lib/profile/slug.ts`. The digest is built in the browser
+  (`DigestRunner`) and filed by `saveDigest`; cohort snapshots are refreshed by
+  `CohortSync` on Today; referral codes ride in `user_metadata.referral_code`
+  from `/signup?ref=` and are claimed once by `ReferralClaim` in the layout.
+- Screens: `/dashboard/welcome`, `/dashboard/profile`, `/dashboard/cohort` and
+  `/dashboard/cohort/[id]`, public `/p/[slug]`, and cards on Settings.
+- `node scripts/check-phase7.mjs` drives all of it against a fresh harness
+  (needs `SUPABASE_SERVICE_ROLE_KEY=mock-service`, which `harness.sh` sets).
+- Stripe is not wired: billing stays on the mock provider (§1).
+
+---
+
 ## 7. Current state
 
 Feature-complete MVP. Auth, résumé/CV studio, cover letters, mock interviews

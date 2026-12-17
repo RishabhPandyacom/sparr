@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 
 const STAGE_TONE: Record<Stage, string> = {
   Placed: "bg-[#e3f4ea] text-[#1f7a4d]",
-  Offer: "bg-[#fdf1d3] text-[#9a6700]",
+  Offer: "bg-[#fdf1d3] text-[#7a5200]",
   Interviewing: "bg-[#e1efff] text-[#1d5a9e]",
   Applying: "bg-paper-2 text-fg-2",
   "Getting started": "bg-paper text-fg-3",
@@ -25,8 +25,10 @@ function Stat({ label, value, sub }: { label: string; value: string | number; su
   return (
     <div className="min-w-0 rounded-xl border border-line bg-white p-4">
       <dt className="text-[13px] text-fg-3">{label}</dt>
-      <dd className="mt-1 text-2xl font-semibold tabular-nums tracking-[-0.02em]">{value}</dd>
-      {sub && <p className="mt-0.5 text-xs text-fg-3">{sub}</p>}
+      <dd className="mt-1">
+        <span className="block text-2xl font-semibold tabular-nums tracking-[-0.02em]">{value}</span>
+        {sub && <span className="mt-0.5 block text-xs text-fg-3">{sub}</span>}
+      </dd>
     </div>
   );
 }

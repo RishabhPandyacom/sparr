@@ -26,7 +26,7 @@ Rules for every phase:
 | **4. Tailor engine & free tools** | One-click tailored résumé copies per job (bullets and skills reordered, headline set, only confirmed skills added); cover letters drafted from the user's own résumé lines; ATS readability check; one salary engine for the app and the web; public `/tools` (ATS checker, keyword finder, salary calculator, cover-letter generator) with FAQ and structured data | **done** |
 | **5. Interview lab** | STAR story bank with coverage and résumé drafts; practice room (typed or spoken, recorded and measured in the browser, rubric feedback, follow-ups, history); a rule-based interviewer for chat rounds; a multiple-choice bank with explanations; coding rounds whose tests run in the browser in JavaScript or Python; a prep pack on every job page | **done** |
 | **6. Network, offers, insight** | Network CRM (people, conversation log, warmth, per-relationship follow-up cadence, outreach drafts, people on each job); offer comparison (per-year and first-year value, your own 1–5 ratings and weights); insights (funnel, rates, sources, eight-week activity, stalled jobs) and a weekly review written from counts; Today cards for both | **done** |
-| **7. Campus & platform** | Cohort admin and placement reports, Stripe billing, calendar feed, email reminders, onboarding, referrals, public profile | planned |
+| **7. Campus & platform** | Cohorts with opt-in progress sharing and an admin placement report (CSV export); a private calendar feed (iCalendar); a daily digest from the agenda, network and offers; first-run onboarding; referral codes; an opt-in public profile at `/p/<slug>`. Stripe and email delivery are deferred (below) | **done** (Stripe and live email deferred) |
 
 ## Decisions already made
 
@@ -134,21 +134,60 @@ Rules for every phase:
 - **Adding an offer to a job moves the job to Offer**, with a status event, so
   the board and the funnel never disagree with the offers page.
 
+- **Cohorts share counts, by choice (phase 7).** A member opts in per cohort,
+  off by default. An admin then sees the member's name and counts (jobs at each
+  stage, interviews and practice in 30 days, last active date) and never a
+  company name, note, contact or answer. Switching sharing off deletes the
+  snapshot. Admin visibility is a row-level policy (`is_sharing`), checked again
+  in the API, so it cannot be widened by a page bug. Placement rates are
+  withheld below five sharing members, and every figure says it describes
+  sharing members only. "Needs a nudge" is a prompt to reach out, not a rank.
+- **The calendar feed is a capability URL.** Calendar apps cannot log in, so the
+  feed is `/api/calendar/feed/<token>.ics` with a 43-character random token that
+  can be rotated or switched off, a 404 for any unknown token, and a rate limit.
+  It carries titles, company names and dates only. Follow-ups appear only when
+  the person set a date; cadence-derived ones are in the digest, not the feed.
+- **The digest is built in the browser, stored in the app.** Interviews are
+  instants, so "today" and "tomorrow" need the viewer's time zone. The browser
+  builds the digest (`src/lib/reminders/digest.ts`, which also produces an email
+  subject and text), and a server action files it as a notification, once a day.
+  Nothing is sent when nothing needs the person.
+- **Public profile is opt-in twice.** Private until published; not listed by
+  search engines unless the person also allows it. The response never carries
+  the owner's id or email, and a linked résumé shows only if that résumé is
+  itself shared.
+- **Referrals are counted, not rewarded.** A code per user; a signup with
+  `?ref=` is recorded once. No reward is promised or paid, so the copy does not
+  promise one.
+- **Stripe is deferred on purpose.** It needs live keys and a webhook, and the
+  billing provider stays mock (`AGENTS.md` §1). The provider interface is the
+  seam; nothing in phase 7 depends on it.
+
 ## Known gaps (not hidden, not yet fixed)
 
-- Migrations `0006_job_workspace.sql`, `0007_interview_lab.sql` and
-  `0008_network_offers.sql` are verified by the API tests and the mock harness,
-  not yet by `npm run db:reset` against real Postgres (no Docker in the build
-  environment). Run them before deploying; the story bank and practice history
-  need 0007, the network, offers and insights need 0008.
+- Migrations `0006_job_workspace.sql` to `0009_campus_platform.sql` are verified
+  by the API tests and the mock harness, not yet by `npm run db:reset` against
+  real Postgres (no Docker in the build environment), and the harness does not
+  enforce row-level security. Run them before deploying; the story bank and
+  practice history need 0007, the network, offers and insights 0008, and
+  cohorts, the public profile, the calendar feed, reminders and referrals 0009.
+  0009 revokes the default table privileges on its tables before granting
+  column-level ones: confirm on a real database that a member cannot change
+  their own cohort role.
+- The calendar feed, cohort joins and referral claims use the Supabase
+  service-role key. Set `SUPABASE_SERVICE_ROLE_KEY` on the API deployment
+  (sparr-api) or those routes answer 503. Everything else works without it.
+- No email leaves the app: the daily digest is an in-app notification. Sending it
+  needs a mail provider behind `src/lib/notifications`.
+- Cohort snapshots refresh when a sharing member opens Today (at most every six
+  hours), so an admin's numbers can lag a member's by that long.
 - Contacts are entered by hand. There is no import from email, LinkedIn or a
   CSV yet, and outreach drafts are copied or opened in the mail app, not sent.
 - Coding test outcomes are self-reported by the browser (see above), and the
   hidden tests ship to the page because the browser must run them.
 - Spoken answers are scored on the transcript or typed gist; the recording
   itself is measured for pace and pauses only.
-- No reminders leave the app yet: due tasks and rounds show on Today and the
-  calendar only. Email delivery is phase 7.
+- Reminders appear in the app and in the calendar feed; none are emailed yet.
 
 - The ATS checker reads pasted text, not PDF or Word files. A file importer
   needs a client-side PDF text extractor; deferred rather than half-built.
