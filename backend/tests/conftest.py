@@ -8,7 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.auth import AuthUser, get_current_user
-from app.db import get_db
+from app.db import get_anon_db, get_db, get_service_db
 from app.main import app
 from memory_db import MemoryDB
 
@@ -28,6 +28,8 @@ def client_for(db):
     def make(user: AuthUser) -> TestClient:
         app.dependency_overrides[get_current_user] = lambda: user
         app.dependency_overrides[get_db] = lambda: db
+        app.dependency_overrides[get_service_db] = lambda: db
+        app.dependency_overrides[get_anon_db] = lambda: db
         return TestClient(app)
 
     yield make

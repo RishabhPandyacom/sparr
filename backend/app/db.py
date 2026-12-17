@@ -3,7 +3,8 @@
 Requests are made with the signed-in user's own JWT plus the public anon key,
 so Postgres Row Level Security is enforced on every query. This API cannot read
 another user's rows even if a route were written carelessly. The service-role
-key is never used here (only for account deletion, see `account.py`).
+key is used only for account deletion (`account.py`) and the few routes that
+must reach rows the caller cannot see yet, through `get_service_db`.
 
 `Database` is a small interface so the routes can be tested against an
 in-memory implementation (`tests/memory_db.py`) with no network.
@@ -42,11 +43,14 @@ class Database(Protocol):
 class SupabaseDB:
     """PostgREST over HTTPS, authenticated as the end user."""
 
-    def __init__(self, settings: Settings, user: AuthUser) -> None:
+    def __init__(self, settings: Settings, user: AuthUser | None = None, *, key: str | None = None) -> None:
+        # `key` replaces the user's token: the anon key (public reads, RLS still
+        # applies) or the service-role key (see `ServiceDB`).
         self._base = f"{settings.supabase_url}/rest/v1"
+        bearer = key if key is not None else (user.token if user else settings.supabase_anon_key)
         self._headers = {
-            "apikey": settings.supabase_anon_key,
-            "Authorization": f"Bearer {user.token}",
+            "apikey": key if key is not None else settings.supabase_anon_key,
+            "Authorization": f"Bearer {bearer}",
             "Content-Type": "application/json",
         }
 
@@ -107,3 +111,19 @@ async def get_db(
     settings: Settings = Depends(get_settings),
 ) -> Database:
     return SupabaseDB(settings, user)
+
+
+# Reaches rows the caller cannot see yet (joining a cohort by code, recording a
+# referral, serving a private calendar feed). It bypasses RLS: the route must
+# check permissions itself.
+async def get_service_db(settings: Settings = Depends(get_settings)) -> Database:
+    if not settings.supabase_service_role_key:
+        raise HTTPException(status_code=503, detail="This feature is not configured on the server.")
+    return SupabaseDB(settings, key=settings.supabase_service_role_key)
+
+
+async def get_anon_db(settings: Settings = Depends(get_settings)) -> Database:
+    """No signed-in user: RLS decides what the anonymous role may read."""
+    if not settings.configured:
+        raise HTTPException(status_code=503, detail="The API is not configured with a Supabase project.")
+    return SupabaseDB(settings)
