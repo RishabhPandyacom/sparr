@@ -19,6 +19,8 @@ import {
   UsersRound,
   HandCoins,
   ChartNoAxesColumn,
+  GraduationCap,
+  Globe,
   type LucideIcon,
 } from "lucide-react";
 
@@ -41,6 +43,7 @@ export const navGroups: NavGroup[] = [
       { title: "Today", href: "/dashboard", icon: Sun, keywords: "home dashboard overview" },
       { title: "Career plan", href: "/dashboard/career-plan", icon: Target, keywords: "readiness plan goal" },
       { title: "Insights", href: "/dashboard/insights", icon: ChartNoAxesColumn, keywords: "funnel analytics weekly review stats rates" },
+      { title: "Cohort", href: "/dashboard/cohort", icon: GraduationCap, keywords: "class course university careers team placement report admin invite share" },
     ],
   },
   {
@@ -56,6 +59,7 @@ export const navGroups: NavGroup[] = [
     items: [
       { title: "Résumés & CVs", href: "/dashboard/resumes", icon: FileText, keywords: "resume cv documents" },
       { title: "Cover letters", href: "/dashboard/cover-letters", icon: Mail, keywords: "letter" },
+      { title: "Public profile", href: "/dashboard/profile", icon: Globe, keywords: "share page link portfolio about me website slug" },
     ],
   },
   {
