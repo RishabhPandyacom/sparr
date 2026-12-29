@@ -27,9 +27,11 @@ ROLE_BASELINE_USD: dict[str, int] = {
 # Seniority words in the job title scale the baseline.
 SENIORITY: list[tuple[tuple[str, ...], float, str]] = [
     (("principal", "staff", "head of", "director"), 1.55, "Principal / staff level"),
-    (("senior", "sr", "lead", "manager"), 1.25, "Senior level"),
+    (("senior", "sr", "lead"), 1.25, "Senior level"),
     (("intern", "internship"), 0.5, "Internship"),
     (("graduate", "junior", "jr", "entry"), 0.8, "Graduate / junior level"),
+    # Last, so that a graduate or intern "manager" title is not priced as senior.
+    (("manager",), 1.25, "Senior level"),
 ]
 
 # Market = where the job is. Factors express local pay as a share of the US

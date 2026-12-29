@@ -15,7 +15,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 
 from ..auth import AuthUser, get_current_user
 from ..config import Settings, get_settings
-from ..db import Database, get_db
+from ..db import Database, get_db, get_service_db
 from ..schemas import DeleteAccountRequest
 
 router = APIRouter(prefix="/api/me", tags=["account"])
@@ -39,6 +39,8 @@ USER_TABLES: list[tuple[str, str]] = [
     ("reminder_prefs", "user_id"),
     ("referral_codes", "user_id"),
     ("referrals", "referrer_id"),
+    ("referrals", "referred_id"),
+    ("cohorts", "created_by"),
     ("cohort_members", "user_id"),
     ("cohort_snapshots", "user_id"),
     ("resumes", "user_id"),
@@ -47,7 +49,13 @@ USER_TABLES: list[tuple[str, str]] = [
     ("notifications", "user_id"),
     ("user_subscriptions", "user_id"),
     ("usage_credits", "user_id"),
+    ("resume_versions", "user_id"),
+    ("bullet_library", "user_id"),
+    ("waitlist_signups", "user_id"),
 ]
+
+# Rows owned through a mock interview session rather than a user column.
+SESSION_TABLES = ("interview_questions", "interview_answers", "coding_submissions")
 
 
 @router.get("/export")
@@ -58,7 +66,13 @@ async def export_my_data(user: AuthUser = Depends(get_current_user), db: Databas
         "note": "Everything Sparr stores about you, as JSON.",
     }
     for table, column in USER_TABLES:
-        bundle[table] = await db.select(table, filters={column: user.id})
+        bundle.setdefault(table, []).extend(await db.select(table, filters={column: user.id}))
+    for table in SESSION_TABLES:
+        bundle[table] = [
+            row
+            for session in bundle["interview_sessions"]
+            for row in await db.select(table, filters={"session_id": session["id"]})
+        ]
     body = json.dumps(bundle, indent=2, default=str)
     return Response(
         content=body,
@@ -72,10 +86,13 @@ async def delete_my_account(
     body: DeleteAccountRequest,
     user: AuthUser = Depends(get_current_user),
     settings: Settings = Depends(get_settings),
+    service: Database = Depends(get_service_db),
 ):
     """Permanently delete the signed-in user. Database rows cascade from auth.users."""
-    if not settings.supabase_service_role_key:
-        raise HTTPException(status_code=503, detail="Account deletion is not configured.")
+    # Deleting the account only unlinks a waitlist entry, leaving the name and email,
+    # so remove it first. Matched on the account id alone: sign-up does not verify
+    # email addresses, so matching on email could remove someone else's entry.
+    await service.delete("waitlist_signups", {"user_id": user.id})
     try:
         async with httpx.AsyncClient(timeout=15) as client:
             res = await client.delete(

@@ -1,3 +1,5 @@
+import pytest
+
 from app.engines.readiness import assess_readiness
 from app.engines.roles import find_role, parse_skills
 from app.engines.salary import estimate_salary, experience_multiplier
@@ -86,3 +88,19 @@ def test_script_has_six_lines_in_every_style_and_names_a_slot_for_evidence():
         assert s.style == style
     # Never invents achievements: leaves a visible placeholder for the user's evidence.
     assert any("[add one specific result" in line for line in s.lines)
+
+
+@pytest.mark.parametrize(
+    "role, label",
+    [
+        ("Graduate Product Manager", "Graduate / junior level"),
+        ("Junior Project Manager", "Graduate / junior level"),
+        ("Product Manager Intern", "Internship"),
+        ("Product Manager", "Senior level"),
+        ("Senior Graduate Recruiter", "Senior level"),
+        ("Head of Graduate Programs", "Principal / staff level"),
+    ],
+)
+def test_salary_seniority_checks_early_career_before_manager(role, label):
+    estimate = estimate_salary(role=role, location="Melbourne", experience_years=1)
+    assert estimate.seniority_label == label

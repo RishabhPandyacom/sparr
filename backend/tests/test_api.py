@@ -1,4 +1,12 @@
+import re
+from pathlib import Path
+
+import httpx
 from conftest import USER_A, USER_B
+
+from app.config import Settings, get_settings
+from app.main import app
+from app.routers.account import SESSION_TABLES, USER_TABLES
 
 RESUME = {
     "target_role": "Data Analyst",
@@ -418,3 +426,63 @@ def test_insights_returns_only_the_callers_trimmed_rows(client_for):
 
     b = client_for(USER_B)
     assert b.get("/api/insights").json()["applications"] == []
+
+
+# ------------------------------------------------------------ data rights
+
+
+def test_export_covers_every_user_table_in_the_schema():
+    migrations = Path(__file__).resolve().parents[2] / "supabase" / "migrations"
+    sql = "".join(path.read_text() for path in sorted(migrations.glob("*.sql")))
+    tables = set(re.findall(r"create table (?:if not exists )?public\.(\w+)", sql))
+    exported = {table for table, _ in USER_TABLES} | set(SESSION_TABLES)
+    # Shared catalogues, which hold nothing about a person.
+    assert tables - exported == {"resume_templates", "subscription_plans"}
+
+
+def test_export_includes_rows_owned_indirectly(client_for, db):
+    db.tables = {
+        "interview_sessions": [{"id": "s-a", "user_id": USER_A.id}, {"id": "s-b", "user_id": USER_B.id}],
+        "interview_questions": [{"id": "q-a", "session_id": "s-a"}, {"id": "q-b", "session_id": "s-b"}],
+        "interview_answers": [{"id": "n-a", "session_id": "s-a"}],
+        "coding_submissions": [{"id": "c-a", "session_id": "s-a"}],
+        "cohorts": [{"id": "k-a", "created_by": USER_A.id}],
+        "waitlist_signups": [{"id": "w-a", "user_id": USER_A.id}],
+        "referrals": [
+            {"id": "r-1", "referrer_id": USER_A.id, "referred_id": USER_B.id},
+            {"id": "r-2", "referrer_id": "user-c", "referred_id": USER_A.id},
+        ],
+    }
+    data = client_for(USER_A).get("/api/me/export").json()
+    assert [row["id"] for row in data["interview_questions"]] == ["q-a"]
+    assert [row["id"] for row in data["referrals"]] == ["r-1", "r-2"]
+    for table in ("interview_answers", "coding_submissions", "cohorts", "waitlist_signups"):
+        assert len(data[table]) == 1, table
+
+
+def test_account_deletion_removes_the_waitlist_entry_first(client_for, db, monkeypatch):
+    db.tables["waitlist_signups"] = [
+        {"id": "w-a", "user_id": USER_A.id, "email": USER_A.email},
+        {"id": "w-b", "user_id": USER_B.id, "email": USER_B.email},
+    ]
+    left_when_account_deleted = []
+
+    class FakeAuth:
+        def __init__(self, **kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return False
+
+        async def delete(self, url, **kwargs):
+            left_when_account_deleted.extend(row["id"] for row in db.tables["waitlist_signups"])
+            return httpx.Response(200)
+
+    c = client_for(USER_A)
+    app.dependency_overrides[get_settings] = lambda: Settings("http://supabase.test", "anon", "service")
+    monkeypatch.setattr(httpx, "AsyncClient", FakeAuth)
+    assert c.request("DELETE", "/api/me", json={"confirm": "DELETE MY ACCOUNT"}).status_code == 204
+    assert left_when_account_deleted == ["w-b"]
